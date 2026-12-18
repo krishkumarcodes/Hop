@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 410" width="1280" height="410" role="img" aria-label="HOP Browser UI Design &amp; Theme System Showcase">
+  <defs>
+    <linearGradient id="uiBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E0E10"/>
+      <stop offset="100%" stop-color="#141418"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="410" rx="6" fill="url(#uiBg)" stroke="#2A2A2F" stroke-width="2"/>
+
+  <!-- Section Header Strip -->
+  <rect x="1" y="1" width="1278" height="38" rx="5" fill="#18181B"/>
+  <line x1="1" y1="39" x2="1279" y2="39" stroke="#2A2A2F" stroke-width="1"/>
+  <text x="24" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#E86A50">HOP_UI // WARM OBSIDIAN TERMINAL · 2DP CORNERS · ZERO NEON</text>
+  <text x="1256" y="24" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#8E8D8A">12 palettes · seed generator · adaptive top/bottom bar</text>
+
+  <!-- Card 1: Aegis Security & Start -->
+  <g transform="translate(24, 58)">
+    <rect width="396" height="270" rx="4" fill="#111113" stroke="#2A2A2F" stroke-width="1.5"/>
+    <rect width="396" height="32" rx="4" fill="#18181B"/>
+    <line x1="0" y1="32" x2="396" y2="32" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="14" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" fill="#E86A50">01 // START &amp; AEGIS AUDIT</text>
+    <text x="382" y="20" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#8E8D8A">:security</text>
+
+    <!-- Posture Score Block -->
+    <rect x="16" y="46" width="364" height="74" rx="2" fill="#18181B" stroke="#E86A50" stroke-opacity="0.6" stroke-width="1"/>
+    <text x="28" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700" fill="#F4F2ED">aegis // fortress posture</text>
+    <rect x="298" y="54" width="68" height="20" rx="2" fill="#E86A50"/>
+    <text x="332" y="68" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="800" fill="#111113">100/100</text>
+    <rect x="28" y="82" width="338" height="6" rx="1" fill="#222226"/>
+    <rect x="28" y="82" width="338" height="6" rx="1" fill="#E86A50"/>
+    <text x="28" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#8E8D8A">https-only · no-mixed · sec-gpc · webrtc guard · x-req strip</text>
+
+    <!-- 2x2 Quick Info Tiles -->
+    <g transform="translate(16, 134)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+      <rect x="0" y="0" width="176" height="54" rx="2" fill="#18181B" stroke="#2A2A2F" stroke-width="1"/>
+      <text x="12" y="21" font-size="10" fill="#8E8D8A">route.active</text>
+      <text x="12" y="40" font-size="12" font-weight="700" fill="#E86A50">tor + snowflake</text>
+
+      <rect x="188" y="0" width="176" height="54" rx="2" fill="#18181B" stroke="#2A2A2F" stroke-width="1"/>
+      <text x="200" y="21" font-size="10" fill="#8E8D8A">stats.today</text>
+      <text x="200" y="40" font-size="12" font-weight="700" fill="#F4F2ED">142 blk · 19 MB</text>
+    </g>
+
+    <!-- Bottom Prompt -->
+    <rect x="16" y="206" width="364" height="44" rx="2" fill="#222226" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="30" y="232" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#E86A50">&gt;_</text>
+    <text x="54" y="232" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#F4F2ED">:bm · :hist · :studio · !gh hop</text>
+  </g>
+
+  <!-- Card 2: Site Shield & X.509 Certificate Inspector -->
+  <g transform="translate(442, 58)">
+    <rect width="396" height="270" rx="4" fill="#111113" stroke="#2A2A2F" stroke-width="1.5"/>
+    <rect width="396" height="32" rx="4" fill="#18181B"/>
+    <line x1="0" y1="32" x2="396" y2="32" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="14" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" fill="#D99B4E">02 // SHIELD &amp; X.509 CERT</text>
+    <text x="382" y="20" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#8E8D8A">tls 1.3</text>
+
+    <rect x="16" y="46" width="364" height="104" rx="2" fill="#18181B" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="28" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#F4F2ED">CN=github.com · VERIFIED TLS</text>
+    <line x1="28" y1="76" x2="368" y2="76" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="28" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#8E8D8A">issuer   :</text>
+    <text x="104" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#F4F2ED">Sectigo ECC Domain Validation CA</text>
+    <text x="28" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#8E8D8A">sha-256  :</text>
+    <text x="104" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#E86A50">4A:9C:3E:12:8B:F0:74:D1:...</text>
+    <text x="28" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#8E8D8A">headers  :</text>
+    <text x="104" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#D99B4E">Sec-GPC: 1 · X-Requested-With stripped</text>
+
+    <!-- Square Controls Row -->
+    <g transform="translate(16, 164)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">
+      <rect x="0" y="0" width="176" height="36" rx="2" fill="#18181B" stroke="#2A2A2F" stroke-width="1"/>
+      <text x="12" y="22" fill="#F4F2ED">tab audio mute</text>
+      <rect x="136" y="10" width="28" height="16" rx="2" fill="#E86A50"/>
+      <rect x="150" y="12" width="12" height="12" rx="1" fill="#111113"/>
+
+      <rect x="188" y="0" width="176" height="36" rx="2" fill="#18181B" stroke="#D65A5A" stroke-opacity="0.7" stroke-width="1"/>
+      <text x="276" y="22" text-anchor="middle" font-weight="700" fill="#D65A5A">:shred private session</text>
+    </g>
+
+    <rect x="16" y="212" width="364" height="38" rx="2" fill="#18181B" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="28" y="235" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#8E8D8A">external intent gate · biometric lock · bfcache active</text>
+  </g>
+
+  <!-- Card 3: Hop List, Split View & Diagnostics -->
+  <g transform="translate(860, 58)">
+    <rect width="396" height="270" rx="4" fill="#111113" stroke="#2A2A2F" stroke-width="1.5"/>
+    <rect width="396" height="32" rx="4" fill="#18181B"/>
+    <line x1="0" y1="32" x2="396" y2="32" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="14" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" fill="#F4F2ED">03 // HOP LIST &amp; SPLIT VIEW</text>
+    <text x="382" y="20" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#8E8D8A">3 tabs</text>
+
+    <!-- Active Tab Row -->
+    <rect x="16" y="46" width="364" height="44" rx="2" fill="#222226" stroke="#E86A50" stroke-width="1.4"/>
+    <rect x="16" y="46" width="4" height="44" rx="1" fill="#E86A50"/>
+    <text x="32" y="65" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F4F2ED">krishkumarcodes/Hop</text>
+    <text x="32" y="81" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#E86A50">active · tls 1.3 · 4 blocked</text>
+
+    <!-- Secondary Tab Row (Private + Muted) -->
+    <rect x="16" y="100" width="364" height="44" rx="2" fill="#18181B" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="32" y="119" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#F4F2ED">search.brave.com</text>
+    <text x="32" y="135" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#D99B4E">private · muted · onion</text>
+
+    <!-- Split View Indicator -->
+    <rect x="16" y="154" width="364" height="96" rx="2" fill="#18181B" stroke="#2A2A2F" stroke-width="1"/>
+    <line x1="198" y1="154" x2="198" y2="250" stroke="#E86A50" stroke-opacity="0.7" stroke-width="1.5"/>
+    <text x="107" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" fill="#F4F2ED">pane A</text>
+    <text x="107" y="216" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#8E8D8A">docs · reader mode</text>
+    <text x="289" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" fill="#E86A50">pane B</text>
+    <text x="289" y="216" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#8E8D8A">draggable divider</text>
+  </g>
+
+  <!-- Bottom 12-Theme Palette Strip matching HopThemeId -->
+  <g transform="translate(24, 344)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">
+    <rect x="0" y="0" width="1232" height="46" rx="2" fill="#18181B" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="14" y="27" font-size="11" font-weight="700" fill="#8E8D8A">12 THEMES //</text>
+
+    <g transform="translate(114, 11)">
+      <rect x="0" y="0" width="84" height="24" rx="2" fill="#111113" stroke="#E86A50" stroke-width="1"/><text x="42" y="16" text-anchor="middle" fill="#E86A50">ink</text>
+      <rect x="92" y="0" width="84" height="24" rx="2" fill="#F7F5F0" stroke="#C85038" stroke-width="1"/><text x="134" y="16" text-anchor="middle" fill="#C85038">paper</text>
+      <rect x="184" y="0" width="84" height="24" rx="2" fill="#000000" stroke="#E86A50" stroke-width="1"/><text x="226" y="16" text-anchor="middle" fill="#F2F0EB">amoled</text>
+      <rect x="276" y="0" width="84" height="24" rx="2" fill="#161311" stroke="#D98A3C" stroke-width="1"/><text x="318" y="16" text-anchor="middle" fill="#D98A3C">amber</text>
+      <rect x="368" y="0" width="84" height="24" rx="2" fill="#181416" stroke="#D4727E" stroke-width="1"/><text x="410" y="16" text-anchor="middle" fill="#D4727E">rose</text>
+      <rect x="460" y="0" width="84" height="24" rx="2" fill="#0E131B" stroke="#6B9AD4" stroke-width="1"/><text x="502" y="16" text-anchor="middle" fill="#6B9AD4">navy</text>
+      <rect x="552" y="0" width="84" height="24" rx="2" fill="#1A1A1A" stroke="#D4D4D4" stroke-width="1"/><text x="594" y="16" text-anchor="middle" fill="#D4D4D4">mono</text>
+      <rect x="644" y="0" width="84" height="24" rx="2" fill="#2E3440" stroke="#88C0D0" stroke-width="1"/><text x="686" y="16" text-anchor="middle" fill="#88C0D0">nord</text>
+      <rect x="736" y="0" width="84" height="24" rx="2" fill="#F2E8D5" stroke="#9C4A27" stroke-width="1"/><text x="778" y="16" text-anchor="middle" fill="#9C4A27">sepia</text>
+      <rect x="828" y="0" width="84" height="24" rx="2" fill="#16111B" stroke="#C68AC9" stroke-width="1"/><text x="870" y="16" text-anchor="middle" fill="#C68AC9">plum</text>
+      <rect x="920" y="0" width="84" height="24" rx="2" fill="#0C1524" stroke="#5D9CEC" stroke-width="1"/><text x="962" y="16" text-anchor="middle" fill="#5D9CEC">cobalt</text>
+      <rect x="1012" y="0" width="90" height="24" rx="2" fill="#181111" stroke="#D45B4E" stroke-width="1"/><text x="1057" y="16" text-anchor="middle" fill="#D45B4E">oxide</text>
+    </g>
+  </g>
+</svg>

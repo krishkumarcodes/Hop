@@ -1,39 +1,51 @@
 <p align="center">
-  <img src="docs/hop-banner.svg" alt="HOP Browser Showcase Banner" width="100%"/>
+  <img src="docs/hop-banner.svg" alt="HOP Browser — Aegis & Terminal Showcase Banner" width="100%"/>
 </p>
 
 <p align="center">
-  <img src="docs/hop-icon.svg" alt="HOP Browser Logo" width="100" height="100"/>
+  <img src="docs/hop-icon.svg" alt="HOP Browser Logo" width="96" height="96"/>
 </p>
 
 <h1 align="center">HOP Browser</h1>
 
 <p align="center">
   <strong><code>type. hop. done.</code></strong><br/>
-  A fast, terminal-speed privacy browser for <strong>Android 9–16</strong> — engineered with <strong>Kotlin &amp; Jetpack Compose</strong>,<br/>
-  <strong>Chromium-grade TLS &amp; mixed-content hardening</strong>, built-in <strong>Tor + DoH Route</strong>, and <strong>command-line navigation</strong>.
+  A fast, terminal-speed privacy browser for <strong>Android 9–16</strong> — designed in <strong>Kotlin &amp; Jetpack Compose</strong><br/>
+  with <strong>Chromium-grade TLS &amp; X.509 inspection</strong>, <strong>Aegis posture auditing</strong>, built-in <strong>Tor + DoH Route</strong>, and <strong>command-first navigation</strong>.
 </p>
 
 <p align="center">
   <a href="https://github.com/krishkumarcodes/Hop/releases/latest">
     <img src="https://img.shields.io/badge/Channel-Latest%20%26%20Stable%20(v4.0.0)-E86A50?style=for-the-badge&labelColor=111113" alt="Latest & Stable v4.0.0"/>
   </a>
-  <img src="https://img.shields.io/badge/Android-9.0%E2%80%9316%20(API%2028%E2%80%9336)-2B2B32?style=for-the-badge&labelColor=111113&logo=android&logoColor=F4F2ED" alt="Android 9.0–16"/>
-  <img src="https://img.shields.io/badge/Package-com.showden.hop-2B2B32?style=for-the-badge&labelColor=111113&logo=kotlin&logoColor=E86A50" alt="Package com.showden.hop"/>
+  <img src="https://img.shields.io/badge/Android-9.0%E2%80%9316%20(API%2028%E2%80%9336)-222226?style=for-the-badge&labelColor=111113&logo=android&logoColor=F4F2ED" alt="Android 9.0–16"/>
+  <img src="https://img.shields.io/badge/Package-com.showden.hop-222226?style=for-the-badge&labelColor=111113&logo=kotlin&logoColor=E86A50" alt="Package com.showden.hop"/>
+  <a href="https://github.com/krishkumarcodes/Hop/stargazers">
+    <img src="https://img.shields.io/github/stars/krishkumarcodes/Hop?style=for-the-badge&label=Stars&color=D99B4E&labelColor=111113&logo=github&logoColor=F4F2ED" alt="GitHub Stars"/>
+  </a>
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-2B2B32?style=for-the-badge&labelColor=111113" alt="MIT License"/>
+    <img src="https://img.shields.io/badge/License-MIT-222226?style=for-the-badge&labelColor=111113" alt="MIT License"/>
   </a>
-  <a href="https://github.com/krishkumarcodes">
-    <img src="https://img.shields.io/badge/Developer-Showden-2B2B32?style=for-the-badge&labelColor=111113&logo=github&logoColor=F4F2ED" alt="Developer Showden"/>
-  </a>
+</p>
+
+<p align="center">
+  <code>
+    <a href="#-latest--stable-release-v400">download</a> ·
+    <a href="#-ui--theme-system">ui &amp; themes</a> ·
+    <a href="#-aegis-security--chromium-tls">security &amp; ssl</a> ·
+    <a href="#-hop-only-route-doh--tor">route</a> ·
+    <a href="#-architecture--package-layout">architecture</a> ·
+    <a href="#-commands--search-bangs">commands</a> ·
+    <a href="#-enjoying-hop-support-the-project">★ star</a>
+  </code>
 </p>
 
 ---
 
-## Latest & Stable Release (`v4.0.0`)
+## `>` Latest & Stable Release (`v4.0.0` · Aegis & Terminal)
 
 <p align="center">
-  <strong>Recommended for all Android 9–16 devices</strong> — hardened Chromium WebKit 1.15 security architecture, live X.509 certificate inspector, Aegis posture audit, Strict HTTPS-Only &amp; WebRTC leak protection, Tor + Snowflake/obfs4, and compact R8 packaging.
+  <strong>Recommended for all Android 9 through Android 16 devices</strong> — featuring Chromium WebKit 1.15 hardening, live X.509 certificate &amp; SHA-256 inspector, <code>aegis // 0–100</code> posture audit, Strict HTTPS-Only &amp; WebRTC leak protection, bundled Tor + Snowflake/obfs4, and compact R8 packaging.
 </p>
 
 <p align="center">
@@ -48,77 +60,83 @@
 
 <p align="center">
   <sub>
-    Choose <strong><code>arm64-v8a</code></strong> for modern 64-bit Android phones (~26 MB), or <strong><code>Universal</code></strong> for 32-bit/x86 &amp; multi-ABI compatibility (~56 MB).<br/>
-    Mirror files inside repo: <a href="APK/HOP-v4.0.0-arm64-v8a.apk"><code>APK/HOP-v4.0.0-arm64-v8a.apk</code></a> · <a href="APK/HOP-v4.0.0-universal.apk"><code>APK/HOP-v4.0.0-universal.apk</code></a>
+    <strong>Which APK should I install?</strong> Pick <code>arm64-v8a</code> (~26 MB) for virtually all modern 64-bit Android phones, or <code>Universal</code> (~56 MB) for 32-bit, x86, or mixed-ABI devices.<br/>
+    In-repo mirrors: <a href="APK/HOP-v4.0.0-arm64-v8a.apk"><code>APK/HOP-v4.0.0-arm64-v8a.apk</code></a> · <a href="APK/HOP-v4.0.0-universal.apk"><code>APK/HOP-v4.0.0-universal.apk</code></a>
   </sub>
 </p>
 
-### Archived Releases (Older Versions)
+<details>
+<summary><strong>Archived Releases (Older Versions)</strong></summary>
 
-| Version | Status | Notes | Download |
+<br/>
+
+| Version | Status | Summary | Download |
 | :--- | :--- | :--- | :--- |
 | **`v4.0.0`** | **Latest & Stable** | Android 9–16, Chromium TLS/X.509 inspector, Aegis audit, Sec-GPC, BFCache, WebAuthn, `arm64-v8a` + `Universal` | [**Latest Release**](https://github.com/krishkumarcodes/Hop/releases/latest) |
-| `v3.0.0` | `Archived` | Rebuilt logo, Hop List, Route (DoH & Tor), layered cosmetic AdBlock | [![v3.0.0-64](https://img.shields.io/badge/arm64-v3.0.0-2B2B32?style=flat&labelColor=18181B)](https://github.com/krishkumarcodes/Hop/releases/download/v3.0.0/HOP-v3.0.0-arm64-v8a.apk) [![v3.0.0-32](https://img.shields.io/badge/armv7-v3.0.0-2B2B32?style=flat&labelColor=18181B)](https://github.com/krishkumarcodes/Hop/releases/download/v3.0.0/HOP-v3.0.0-armeabi-v7a.apk) |
-| `v2.0.0` | `Archived` | Theme Studio, TickerHost, Split View, Focus Mode, Tab Trail | [![v2.0.0](https://img.shields.io/badge/APK-v2.0.0%20Archived-2B2B32?style=flat&labelColor=18181B)](https://github.com/krishkumarcodes/Hop/releases/download/v2.0.0/HOP-v2.0.0.apk) |
-| `v1.0.0` | `Archived` | Initial minimal CLI-inspired WebView browser release | [![v1.0.0](https://img.shields.io/badge/APK-v1.0.0%20Archived-2B2B32?style=flat&labelColor=18181B)](https://github.com/krishkumarcodes/Hop/releases/download/v1.0.0/HOP-v1.apk) |
+| `v3.0.0` | `Archived` | Rebuilt logo, Hop List, Route (DoH & Tor), layered cosmetic AdBlock | [![v3.0.0-64](https://img.shields.io/badge/arm64-v3.0.0-222226?style=flat&labelColor=111113)](https://github.com/krishkumarcodes/Hop/releases/download/v3.0.0/HOP-v3.0.0-arm64-v8a.apk) [![v3.0.0-32](https://img.shields.io/badge/armv7-v3.0.0-222226?style=flat&labelColor=111113)](https://github.com/krishkumarcodes/Hop/releases/download/v3.0.0/HOP-v3.0.0-armeabi-v7a.apk) |
+| `v2.0.0` | `Archived` | Theme Studio, TickerHost, Split View, Focus Mode, Tab Trail | [![v2.0.0](https://img.shields.io/badge/APK-v2.0.0%20Archived-222226?style=flat&labelColor=111113)](https://github.com/krishkumarcodes/Hop/releases/download/v2.0.0/HOP-v2.0.0.apk) |
+| `v1.0.0` | `Archived` | Initial minimal CLI-inspired WebView browser release | [![v1.0.0](https://img.shields.io/badge/APK-v1.0.0%20Archived-222226?style=flat&labelColor=111113)](https://github.com/krishkumarcodes/Hop/releases/download/v1.0.0/HOP-v1.apk) |
+
+</details>
 
 ---
 
-## What's New in `v4.0.0` ("Aegis & Terminal")
+## `>` UI & Theme System
+
+<p align="center">
+  <img src="docs/hop-ui-showcase.svg" alt="HOP Browser UI & 12-Theme Terminal System" width="100%"/>
+</p>
+
+HOP trades bloated chrome for a **warm obsidian terminal interface** (`#111113` canvas · `#18181B` cards · `#2A2A2F` hairline dividers · `#E86A50` terracotta coral accent · **zero neon, zero filler**):
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>&#128737; Chromium TLS, X.509 &amp; Mixed-Content Lock</h3>
-      <p>Enforces <strong><code>MIXED_CONTENT_NEVER_ALLOW</code></strong>, OS-level <code>network_security_config</code> cleartext blocking (exempting only local proxy loopback), OkHttp <code>RESTRICTED_TLS</code>, <strong>Strict HTTPS-Only</strong> warning gates, and a live <strong>X.509 Certificate Inspector</strong> (Subject, Issuer, Valid To, SHA-256) inside the Shield sheet.</p>
+      <h3><code>&gt;_</code> Terminal Surfaces &amp; Ergonomics</h3>
+      <ul>
+        <li><strong>Command-First Bar:</strong> Dock at top or bottom, swipe horizontally to switch tabs, or hold the tab counter to glide through the live <strong>Hop List</strong>.</li>
+        <li><strong>Focused Layouts:</strong> Draggable <strong>Split View</strong> (<code>:split</code>), distraction-free <strong>Focus Mode</strong> (<code>:focus</code>), hierarchical <strong>Tab Trail</strong> (<code>:trail</code>), and <code>48dp+</code> touch ergonomics.</li>
+        <li><strong>Live Telemetry Cards:</strong> Inline <code>aegis // 0–100</code> posture gauge, <code>stats.today</code> tracker counter, and contour vector hero banners.</li>
+      </ul>
     </td>
     <td width="50%" valign="top">
-      <h3>&#9881; Privacy Headers, Anti-Fingerprint &amp; WebRTC</h3>
-      <p>Sends <strong><code>Sec-GPC: 1</code></strong> Global Privacy Control, strips <strong><code>X-Requested-With</code></strong> app headers via WebKit 1.15 allow-lists, clamps hardware concurrency/battery fingerprinting, and blocks <strong>WebRTC IP leaks</strong> plus unsafe <code>intent://</code> jumps behind a confirmation prompt.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>&#9737; Aegis Security Posture &amp; Panic Shred</h3>
-      <p>Live <strong><code>aegis // 0–100</code></strong> security score card on Start Page and Privacy Settings. Includes 1-tap <strong>Private Session Panic Shred</strong> (<code>:shred</code>), native <strong>Tab Audio Mute</strong> (<code>:mute</code>), <strong>Back-Forward Cache</strong>, and <strong>Passkeys / WebAuthn</strong>.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>&#9889; Crash Fixes &amp; Android 9–16 Compatibility</h3>
-      <p>Eliminated DoH relay busy-wait thread spins, leaked popup WebViews, unsafe print/WebView engine crashes, and Hop List >10 tab indexing issues while adopting <strong>Android 16 (API 36)</strong> predictive back &amp; >=48dp touch accessibility.</p>
+      <h3><code>&#9638;</code> Theme Studio &amp; 12 Curated Palettes</h3>
+      <ul>
+        <li><strong>12 Distinct Palettes:</strong> Switch instantly with <code>:theme &lt;name&gt;</code> between <code>ink</code>, <code>paper</code>, <code>amoled</code>, <code>amber</code>, <code>rose</code>, <code>navy</code>, <code>mono</code>, <code>nord</code>, <code>sepia</code>, <code>plum</code>, <code>cobalt</code>, and <code>oxide</code>.</li>
+        <li><strong>Custom Hex Seed Engine:</strong> Generates WCAG-checked dark or light terminal palettes from any seed hex or Android Photo Picker wallpaper crop.</li>
+        <li><strong>Tunable Geometry:</strong> Adjust corner radius (<code>0dp–8dp</code>), density (<code>compact</code> | <code>cozy</code> | <code>relaxed</code>), fonts, and per-site accent tinting.</li>
+      </ul>
     </td>
   </tr>
 </table>
 
 ---
 
-## Core Highlights
+## `>` Aegis Security & Chromium TLS
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>&gt;_ Command-First Prompt &amp; Bangs</h3>
-      <p>Navigate URLs, search engines, <strong>27 <code>:colon</code> commands</strong> (including <code>:security</code>, <code>:mute</code>, <code>:shred</code>), and <strong>12 <code>!bang</code> shortcuts</strong> from an adaptable top or bottom command bar. Swipe horizontally across the bar to switch tabs or switch into <strong>Focus Mode</strong> (<code>:focus</code>).</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>&#8644; Hop List Gesture &amp; Split Tabs</h3>
-      <p>Press, hold, and slide from the tab counter button to open the live <strong>Hop list</strong> centered on your active tab with thumbnail previews. Organize tabs in <strong>Tab Overview</strong> (<code>cards</code> | <code>list</code>), draggable <strong>Split View</strong> (<code>:split</code>), or hierarchical <strong>Tab Trail</strong> (<code>:trail</code>).</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>&#9737; HOP-Only Route (DoH &amp; Tor)</h3>
-      <p>Routes <strong>only HOP WebView traffic</strong> via <code>androidx.webkit.ProxyController</code> without VPN permissions. Choose <strong>Direct</strong>, <strong>Secure DNS (DoH)</strong> (Cloudflare, Quad9, AdGuard), or bundled <strong>Tor</strong> (<code>tor-android</code> + <code>IPtProxy</code> <strong>Snowflake</strong> &amp; <strong>obfs4</strong>) with strict zero-fallback enforcement.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>&#9638; Start Page+, AdBlock &amp; Theme Engine</h3>
-      <p>12 curated palettes, hex seed theme generator, square UI switches, Photo Picker wallpaper cropper, 6 vector hero modes, <strong>EasyList + cosmetic CSS</strong> blocking, <strong>Reader Mode + TTS</strong>, <strong>Userscripts</strong>, Biometric lock, and <strong>CameraX + ZXing QR</strong>.</p>
-    </td>
-  </tr>
-</table>
+HOP `v4.0.0` layers Chromium WebKit hardening, strict OS network policies, and transparent certificate inspection into a single auditable posture:
+
+| Security Layer | Mechanism in HOP `v4.0.0` | Protection Provided |
+| :--- | :--- | :--- |
+| **Transport & TLS Lock** | `MIXED_CONTENT_NEVER_ALLOW` + `network_security_config.xml` + `OkHttp RESTRICTED_TLS` | Blocks insecure HTTP subresources on HTTPS pages and OS cleartext leaks (loopback proxy only). |
+| **Strict HTTPS-Only Gate** | Pre-navigation scheme upgrader + per-host `Proceed Once` override | Intercepts plaintext HTTP navigations with a clear warning gate before packets leave the device. |
+| **X.509 Cert Inspector** | Live `SslCertificate` chain reader inside `SiteShieldDialog` | Displays Subject CN, Issuer, Validity window, and verified **SHA-256 fingerprint** in-sheet. |
+| **Privacy & Header Strip** | `Sec-GPC: 1` + WebKit `1.15` `REQUESTED_WITH_HEADER_ALLOW_LIST` | Advertises Global Privacy Control and strips `X-Requested-With` app identity from third-party hosts. |
+| **Fingerprint & WebRTC** | Hardware concurrency / battery clamp + WebRTC IP leak guard | Reduces browser entropy and prevents local/VPN IP discovery through WebRTC ICE candidates. |
+| **External Intent Sandbox** | Scheme allowlist (`http/https/about/hop`) + `ExternalAppConfirmDialog` | Prevents silent `intent://` or deep-link hijacking without explicit user confirmation. |
+| **Private Panic & Audit** | 1-tap `:shred` + `aegis // 0–100` posture card + `allowBackup="false"` | Wipes private tabs/storage/cache immediately, blocks ADB/cloud backups, and audits hardening live. |
 
 ---
 
-## Architecture & Package Layout
+## `>` HOP-Only Route (`DoH` & `Tor`) & AdBlock
+
+- **App-Scoped Routing (No VPN Permission Required):** Uses `androidx.webkit.ProxyController` so only HOP WebView traffic enters your chosen privacy route while other device apps stay untouched.
+- **Route Modes:** Switch anytime via `:route` between **Direct**, **Secure DNS over HTTPS** (Cloudflare, Quad9, AdGuard), and bundled **Tor** (`tor-android` + `IPtProxy` **Snowflake** & **obfs4** bridges) with strict zero-fallback enforcement.
+- **Off-Main-Thread AdBlock:** Layered **EasyList + EasyPrivacy** network blocking paired with cosmetic CSS element hiding, allowlists, **Reader Mode + TTS**, **Tab Audio Mute** (`:mute`), **Back-Forward Cache**, **Passkeys / WebAuthn**, **Userscripts**, **Biometric Lock**, and **CameraX + ZXing QR**.
+
+---
+
+## `>` Architecture & Package Layout
 
 <p align="center">
   <img src="docs/hop-architecture.svg" alt="HOP Browser Architecture Diagram" width="100%"/>
@@ -144,7 +162,7 @@ app/src/main/java/com/showden/hop/
 
 ---
 
-## Commands & Search Bangs Reference
+## `>` Commands & Search Bangs
 
 <details>
 <summary><strong>Expand all 27 Colon Commands &amp; 12 Search Bangs</strong></summary>
@@ -156,7 +174,7 @@ app/src/main/java/com/showden/hop/
 | `:new` | Open new tab | `:security` / `:sec` | Open Aegis TLS &amp; Security Audit |
 | `:private` | Open private tab | `:mute` / `:m` | Mute or unmute active tab audio |
 | `:shred` / `:panic` | Shred all private tabs &amp; data | `:route` / `:tor` / `:dns` | Open Route settings (Direct / DoH / Tor) |
-| `:close` | Close active tab | `:studio` | Open Theme Customizer |
+| `:close` | Close active tab | `:studio` | Open Theme Studio |
 | `:tabs` | Open Tab Overview (`cards` / `list`) | `:theme <name>` | Switch between the 12 built-in themes |
 | `:split` | Toggle Split View | `:stats` | Open `stats.today` &amp; top blocked domains |
 | `:focus` | Toggle Focus Mode | `:qr` / `:scan` | Generate QR / Launch CameraX QR scanner |
@@ -170,37 +188,50 @@ app/src/main/java/com/showden/hop/
 
 ---
 
-## Building from Source
+## `>` Building from Source
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/krishkumarcodes/Hop.git
 cd Hop
 
-# 2. Run pure-JVM unit tests
-./gradlew :app:testDebugUnitTest --tests "com.showden.hop.ExampleUnitTest"
+# 2. Run pure-JVM unit tests (verified on Android 9–16 toolchain)
+./gradlew :app:testDebugUnitTest --tests "com.showden.hop.HopUnitTest"
 
-# 3. Build 64-bit & Universal APKs (Android 9–16)
+# 3. Build 64-bit & Universal APKs (app/build/outputs/apk/debug/)
 ./gradlew :app:assembleDebug
 ```
 
-Build outputs are generated inside `app/build/outputs/apk/debug/`.
-
----
-
-## Changelog & Documentation
-
-- Complete release & verification log: [`APK/CHANGELOG.md`](APK/CHANGELOG.md)
+- Release history & verification log: [`APK/CHANGELOG.md`](APK/CHANGELOG.md)
 - Contributing guidelines: [`CONTRIBUTING.md`](CONTRIBUTING.md)
-- Security reporting policy: [`SECURITY.md`](SECURITY.md)
+- Security disclosure policy: [`SECURITY.md`](SECURITY.md)
 
 ---
 
-## Developer & License
+## `>` Enjoying HOP? Support the Project
 
-Created, architected, and maintained by **Showden** ([@krishkumarcodes](https://github.com/krishkumarcodes))  
-Contact: [`krishkumarcodes@gmail.com`](mailto:krishkumarcodes@gmail.com)  
-Licensed under the [**MIT License**](LICENSE).
+> **If HOP keeps your browsing fast, private, and distraction-free — or sparked an idea for your own setup — consider giving this repository a Star (`★`)!**
+>
+> Every star helps independent Android & privacy enthusiasts discover open-source tools, encourages ongoing security & Chromium-hardening releases, and lets others know the project is worth trying.
+
+<p align="center">
+  <a href="https://github.com/krishkumarcodes/Hop/stargazers">
+    <img src="docs/btn-star-repo.svg" alt="Star HOP Browser on GitHub" width="440"/>
+  </a>
+</p>
+
+<p align="center">
+  <sub>
+    Have a feature idea, UI polish suggestion, or bug report? <a href="https://github.com/krishkumarcodes/Hop/issues"><strong>Open an issue</strong></a> or check <a href="CONTRIBUTING.md"><strong>CONTRIBUTING.md</strong></a> to ship a pull request.
+  </sub>
+</p>
+
+---
+
+## `>` Developer & License
+
+Concept, UI design, and architecture by **Showden** ([@krishkumarcodes](https://github.com/krishkumarcodes)) · [`krishkumarcodes@gmail.com`](mailto:krishkumarcodes@gmail.com)  
+Released under the [**MIT License**](LICENSE).
 
 <p align="center">
   <img src="docs/hop-footer.svg" alt="HOP Browser Footer" width="100%"/>
