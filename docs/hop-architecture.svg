@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="HOP Architecture Diagram">
+  <rect width="1200" height="260" rx="10" fill="#111113" stroke="#2A2A2F" stroke-width="2"/>
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#E86A50">HOP ARCHITECTURE // CLEAN DATA &amp; ROUTE PIPELINE</text>
+  <line x1="28" y1="48" x2="1172" y2="48" stroke="#2A2A2F" stroke-width="1"/>
+
+  <!-- Box 1: Compose UI -->
+  <g transform="translate(28, 70)">
+    <rect width="250" height="156" rx="6" fill="#18181B" stroke="#2D2D36" stroke-width="1.5"/>
+    <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#F4F2ED">Jetpack Compose UI</text>
+    <line x1="16" y1="40" x2="234" y2="40" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="16" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· Command Bar &amp; Hop List</text>
+    <text x="16" y="86" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· Start Page+ &amp; Speed Dial</text>
+    <text x="16" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· Theme Studio (12 + Seed)</text>
+    <text x="16" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· TickerHost &amp; QR Scan</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 284 148 L 320 148" stroke="#E86A50" stroke-width="2"/>
+  <polygon points="320,143 330,148 320,153" fill="#E86A50"/>
+
+  <!-- Box 2: ViewModel + Room -->
+  <g transform="translate(334, 70)">
+    <rect width="250" height="156" rx="6" fill="#18181B" stroke="#2D2D36" stroke-width="1.5"/>
+    <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#F4F2ED">HopViewModel + Store</text>
+    <line x1="16" y1="40" x2="234" y2="40" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="16" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· CommandParser (:cmd / !)</text>
+    <text x="16" y="86" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· Room v3 (10 Entities)</text>
+    <text x="16" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· DataStore Preferences</text>
+    <text x="16" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· WebViewPool Lifecycle</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 590 148 L 626 148" stroke="#E86A50" stroke-width="2"/>
+  <polygon points="626,143 636,148 626,153" fill="#E86A50"/>
+
+  <!-- Box 3: Shield & WebView -->
+  <g transform="translate(640, 70)">
+    <rect width="250" height="156" rx="6" fill="#18181B" stroke="#2D2D36" stroke-width="1.5"/>
+    <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#F4F2ED">Shield &amp; Hardening</text>
+    <line x1="16" y1="40" x2="234" y2="40" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="16" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· EasyList / EasyPrivacy</text>
+    <text x="16" y="86" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· Cosmetic CSS (## / #@#)</text>
+    <text x="16" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· WebRTC Tor Isolation</text>
+    <text x="16" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· Canvas &amp; Userscripts</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <path d="M 896 148 L 932 148" stroke="#E86A50" stroke-width="2"/>
+  <polygon points="932,143 942,148 932,153" fill="#E86A50"/>
+
+  <!-- Box 4: Route Engine -->
+  <g transform="translate(946, 70)">
+    <rect width="226" height="156" rx="6" fill="#18181B" stroke="#E86A50" stroke-opacity="0.7" stroke-width="1.5"/>
+    <text x="16" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#E86A50">HOP-Only Route</text>
+    <line x1="16" y1="40" x2="210" y2="40" stroke="#2A2A2F" stroke-width="1"/>
+    <text x="16" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#F4F2ED">· ProxyController API</text>
+    <text x="16" y="86" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· DoH (CF / Quad9 / AG)</text>
+    <text x="16" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· Tor + Snowflake / obfs4</text>
+    <text x="16" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#D5D2CA">· Strict Zero-Fallback</text>
+  </g>
+</svg>

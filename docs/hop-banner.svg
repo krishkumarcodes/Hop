@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="HOP Browser Showcase Banner">
+  <defs>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E0E10"/>
+      <stop offset="55%" stop-color="#141418"/>
+      <stop offset="100%" stop-color="#1B1618"/>
+    </linearGradient>
+    <radialGradient id="coralHalo" cx="0.78" cy="0.46" r="0.45">
+      <stop offset="0%" stop-color="#E86A50" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#E86A50" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#E86A50" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coralAccent" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E86A50"/>
+      <stop offset="100%" stop-color="#F2856D"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#2A2A32"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="420" rx="12" fill="url(#heroBg)"/>
+  <rect width="1280" height="420" rx="12" fill="url(#dotGrid)" opacity="0.55"/>
+  <rect width="1280" height="420" rx="12" fill="url(#coralHalo)"/>
+  <rect x="1" y="1" width="1278" height="418" rx="11" fill="none" stroke="#2B2B32" stroke-width="2"/>
+
+  <!-- Top window bar -->
+  <path d="M 1 12 Q 1 1 12 1 L 1268 1 Q 1279 1 1279 12 L 1279 42 L 1 42 Z" fill="#17171B"/>
+  <line x1="1" y1="42" x2="1279" y2="42" stroke="#2B2B32" stroke-width="1.5"/>
+  <rect x="22" y="17" width="8" height="8" rx="1.5" fill="#E86A50"/>
+  <rect x="36" y="17" width="8" height="8" rx="1.5" fill="#D99B4E"/>
+  <rect x="50" y="17" width="8" height="8" rx="1.5" fill="#4E4E58"/>
+  <text x="76" y="25" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" fill="#8E8D8A" letter-spacing="0.6">hop_ // open-source android browser · kotlin + jetpack compose</text>
+  <rect x="1084" y="11" width="174" height="21" rx="3" fill="#E86A50" fill-opacity="0.14" stroke="#E86A50" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="1171" y="25" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#E86A50">v3.0.0 · LATEST &amp; STABLE</text>
+
+  <!-- Left Column: Rebuilt Logo Mark + Brand Copy -->
+  <g transform="translate(58, 86)">
+    <!-- App Icon Tile -->
+    <rect x="0" y="0" width="136" height="136" rx="28" fill="#111114" stroke="#2D2D36" stroke-width="2"/>
+    <rect x="10" y="10" width="116" height="116" rx="20" fill="#18181D" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    <!-- Rebuilt H-Hop Monogram -->
+    <path d="M38 40.5 C38 39.1 39.1 38 40.5 38 L52 38 L52 98 L40.5 98 C39.1 98 38 96.9 38 95.5 Z" fill="#F4F2ED"/>
+    <path d="M84 58 L98 58 L98 95.5 C98 96.9 96.9 98 95.5 98 L84 98 Z" fill="#F4F2ED"/>
+    <path d="M56 63 L81 38 L95.5 38 C96.9 38 98 39.1 98 40.5 L98 52 L84 52 L56 80 Z" fill="url(#coralAccent)"/>
+  </g>
+
+  <text x="224" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="64" font-weight="800" fill="#F4F2ED" letter-spacing="4">HOP</text>
+  <rect x="372" y="100" width="14" height="46" rx="2" fill="url(#coralAccent)"/>
+  <text x="226" y="182" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="21" font-weight="500" fill="#D5D2CA">type. hop. done. — terminal-speed privacy browser for Android</text>
+
+  <!-- Command strip -->
+  <rect x="226" y="206" width="540" height="38" rx="4" fill="#18181D" stroke="#2D2D36" stroke-width="1.2"/>
+  <text x="242" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" fill="#E86A50">&gt;</text>
+  <text x="262" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" fill="#F4F2ED">:route tor --bridge snowflake  |  :studio ink  |  :scan</text>
+
+  <!-- Feature tags -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" transform="translate(58, 286)">
+    <rect x="0" y="0" width="136" height="30" rx="3" fill="#18181D" stroke="#2D2D36" stroke-width="1"/>
+    <text x="68" y="19" text-anchor="middle" fill="#D5D2CA">command bar</text>
+
+    <rect x="148" y="0" width="132" height="30" rx="3" fill="#18181D" stroke="#2D2D36" stroke-width="1"/>
+    <text x="214" y="19" text-anchor="middle" fill="#D5D2CA">hop list</text>
+
+    <rect x="292" y="0" width="166" height="30" rx="3" fill="#E86A50" fill-opacity="0.12" stroke="#E86A50" stroke-opacity="0.6" stroke-width="1"/>
+    <text x="375" y="19" text-anchor="middle" fill="#E86A50">tor + snowflake + doh</text>
+
+    <rect x="470" y="0" width="152" height="30" rx="3" fill="#18181D" stroke="#2D2D36" stroke-width="1"/>
+    <text x="546" y="19" text-anchor="middle" fill="#D5D2CA">easylist + css</text>
+
+    <rect x="634" y="0" width="132" height="30" rx="3" fill="#18181D" stroke="#2D2D36" stroke-width="1"/>
+    <text x="700" y="19" text-anchor="middle" fill="#D5D2CA">12 themes</text>
+  </g>
+
+  <text x="58" y="366" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" fill="#8E8D8A">crafted by Showden (@krishkumarcodes) · MIT Open Source</text>
+
+  <!-- Right Column: Stylized Live Terminal Browser Preview Card -->
+  <g transform="translate(822, 72)">
+    <rect x="0" y="0" width="400" height="304" rx="8" fill="#151519" stroke="#2D2D36" stroke-width="1.5"/>
+    <!-- Card Header -->
+    <rect x="0" y="0" width="400" height="34" rx="8" fill="#1B1B20"/>
+    <line x1="0" y1="34" x2="400" y2="34" stroke="#2D2D36" stroke-width="1"/>
+    <text x="16" y="21" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#E86A50">hop_</text>
+    <text x="52" y="21" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#8E8D8A">~/start</text>
+    <rect x="278" y="8" width="48" height="18" rx="2" fill="#E86A50" fill-opacity="0.16" stroke="#E86A50" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="302" y="20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#E86A50">tor</text>
+    <rect x="334" y="8" width="50" height="18" rx="2" fill="#23232A" stroke="#2D2D36" stroke-width="1"/>
+    <text x="359" y="20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#D5D2CA">14 blk</text>
+
+    <!-- Contour hero preview inside card -->
+    <rect x="16" y="48" width="368" height="72" rx="4" fill="#101013" stroke="#26262E" stroke-width="1"/>
+    <path d="M 16 102 Q 96 64 184 86 T 384 68" fill="none" stroke="#E86A50" stroke-opacity="0.45" stroke-width="1.5"/>
+    <path d="M 16 112 Q 112 78 214 96 T 384 84" fill="none" stroke="#2D2D36" stroke-width="1.2"/>
+    <text x="30" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#F4F2ED">good evening, showden</text>
+    <text x="30" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#8E8D8A">route: tor (snowflake) · shield: strict</text>
+
+    <!-- Speed Dial Grid Mini Preview -->
+    <g transform="translate(16, 134)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10">
+      <rect x="0" y="0" width="84" height="46" rx="3" fill="#1B1B20" stroke="#2D2D36" stroke-width="1"/>
+      <text x="42" y="22" text-anchor="middle" font-weight="700" fill="#E86A50">GH</text>
+      <text x="42" y="36" text-anchor="middle" fill="#8E8D8A">github</text>
+
+      <rect x="95" y="0" width="84" height="46" rx="3" fill="#1B1B20" stroke="#2D2D36" stroke-width="1"/>
+      <text x="137" y="22" text-anchor="middle" font-weight="700" fill="#F4F2ED">DDG</text>
+      <text x="137" y="36" text-anchor="middle" fill="#8E8D8A">search</text>
+
+      <rect x="190" y="0" width="84" height="46" rx="3" fill="#1B1B20" stroke="#2D2D36" stroke-width="1"/>
+      <text x="232" y="22" text-anchor="middle" font-weight="700" fill="#D99B4E">W</text>
+      <text x="232" y="36" text-anchor="middle" fill="#8E8D8A">wiki</text>
+
+      <rect x="285" y="0" width="83" height="46" rx="3" fill="#1B1B20" stroke="#2D2D36" stroke-width="1"/>
+      <text x="326" y="22" text-anchor="middle" font-weight="700" fill="#6B9AD4">HN</text>
+      <text x="326" y="36" text-anchor="middle" fill="#8E8D8A">news</text>
+    </g>
+
+    <!-- Stats strip -->
+    <rect x="16" y="194" width="368" height="44" rx="3" fill="#111114" stroke="#26262E" stroke-width="1"/>
+    <text x="30" y="213" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#8E8D8A">stats.today</text>
+    <text x="30" y="228" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#F4F2ED">142 blocked · 28 pages · ~19.4 MB saved</text>
+
+    <!-- Command Bar Bottom Mock -->
+    <rect x="16" y="252" width="368" height="36" rx="3" fill="#1B1B20" stroke="#E86A50" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="30" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#E86A50">&lt;</text>
+    <text x="52" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#F4F2ED">~/github.com/krishkumarcodes</text>
+    <rect x="330" y="260" width="20" height="20" rx="2" fill="none" stroke="#F4F2ED" stroke-width="1.2"/>
+    <text x="340" y="274" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#F4F2ED">3</text>
+    <text x="366" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#8E8D8A">≡</text>
+  </g>
+</svg>
