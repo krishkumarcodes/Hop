@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a command, route enhancement, or UI improvement for HOP Browser
+title: "[Feature]: "
+labels: [ "enhancement" ]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Describe what you would like HOP Browser to do.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Privacy & UX Rationale
+      description: How does this fit HOP Browser's fast, keyboard/command-first privacy philosophy?
+    validations:
+      required: true

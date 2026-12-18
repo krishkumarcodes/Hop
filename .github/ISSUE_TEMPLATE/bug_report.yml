@@ -1,0 +1,52 @@
+name: Bug Report
+description: Report a crash, routing glitch, AdBlock filter breakage, or UI bug in HOP Browser
+title: "[Bug]: "
+labels: [ "bug" ]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for helping improve HOP Browser. Please check whether the issue reproduces on the latest stable release first.
+  - type: dropdown
+    id: version
+    attributes:
+      label: HOP Browser Version
+      options:
+        - v3.0.0 (Latest & Stable)
+        - Built from source (main)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device & Android Version
+      placeholder: "e.g., Pixel 8 / Android 15 (arm64-v8a)"
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Active Route Mode
+      options:
+        - Direct
+        - Secure DNS (DoH)
+        - Tor (Direct)
+        - Tor (Snowflake)
+        - Tor (obfs4)
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open HOP Browser
+        2. Run command or visit URL...
+        3. Observe behavior...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
