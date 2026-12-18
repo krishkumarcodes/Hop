@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ fun MenuSheet(
     isDesktopMode: Boolean,
     isForceDark: Boolean,
     isReaderMode: Boolean,
+    hasPrivateTabs: Boolean = false,
     routeState: RouteState,
     onNewTab: () -> Unit,
     onNewPrivateTab: () -> Unit,
@@ -55,6 +57,8 @@ fun MenuSheet(
     onToggleReader: () -> Unit,
     onToggleDesktop: () -> Unit,
     onToggleForceDark: () -> Unit,
+    onToggleMute: () -> Unit = {},
+    onPanicShred: () -> Unit = {},
     onFindInPage: () -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenHistory: () -> Unit,
@@ -143,11 +147,12 @@ fun MenuSheet(
                 if (!isStartPage) {
                     Row(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .clip(corner)
                             .background(palette.surface)
                             .border(1.dp, palette.divider, corner)
                             .clickable { onDismiss(); onOpenShield() }
-                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -170,7 +175,7 @@ fun MenuSheet(
                         onDismiss()
                         if (isStartPage) onScanQr() else onShowQr()
                     },
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.minimumInteractiveComponentSize().size(36.dp)
                 ) {
                     HopIcon(
                         imageVector = HopIcons.QrCode,
@@ -234,6 +239,8 @@ fun MenuSheet(
                     add(MenuTileSpec("reader mode", HopIcons.BookOpen, isReaderMode) { onDismiss(); onToggleReader() })
                     add(MenuTileSpec("desktop site", HopIcons.Monitor, isDesktopMode) { onDismiss(); onToggleDesktop() })
                     add(MenuTileSpec("force dark", HopIcons.Moon, isForceDark) { onDismiss(); onToggleForceDark() })
+                    add(MenuTileSpec(if (focusedTab?.isMuted == true) "unmute audio" else "mute audio", if (focusedTab?.isMuted == true) HopIcons.VolumeOff else HopIcons.Volume, focusedTab?.isMuted == true) { onDismiss(); onToggleMute() })
+                    add(MenuTileSpec("site security", HopIcons.Shield, false) { onDismiss(); onOpenShield() })
                 }
             }
 
@@ -296,6 +303,14 @@ fun MenuSheet(
                 MenuActionRow("open in external app", HopIcons.ExternalLink) { onDismiss(); onOpenExternal() }
             }
 
+            if (hasPrivateTabs) {
+                HopDivider()
+                MenuActionRow("shred private session", HopIcons.Trash, danger = true, testTag = "menu_shred_private") {
+                    onDismiss()
+                    onPanicShred()
+                }
+            }
+
             HopDivider()
             MenuActionRow("settings", HopIcons.Sliders, testTag = "menu_settings_row") {
                 onDismiss()
@@ -317,6 +332,7 @@ private data class MenuTileSpec(
 private fun MenuActionRow(
     label: String,
     icon: ImageVector,
+    danger: Boolean = false,
     testTag: String = "",
     onClick: () -> Unit
 ) {
@@ -324,6 +340,7 @@ private fun MenuActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .then(if (testTag.isNotEmpty()) Modifier.testTag(testTag) else Modifier)
             .clickable(onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 10.dp),
@@ -333,13 +350,13 @@ private fun MenuActionRow(
         HopIcon(
             imageVector = icon,
             contentDescription = null,
-            tint = palette.muted,
+            tint = if (danger) palette.danger else palette.muted,
             modifier = Modifier.size(16.dp)
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = palette.onSurface,
+            color = if (danger) palette.danger else palette.onSurface,
             modifier = Modifier.weight(1f)
         )
         HopIcon(

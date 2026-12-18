@@ -14,11 +14,14 @@ import com.showden.hop.downloads.DownloadManagerEngine
 import com.showden.hop.downloads.DownloadService
 import com.showden.hop.privacy.AdBlockEngine
 import com.showden.hop.route.RouteManager
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -46,6 +49,7 @@ class HopApplication : Application() {
         database = HopDatabase.getInstance(this)
         preferences = HopPreferences(this)
         httpClient = OkHttpClient.Builder()
+            .connectionSpecs(listOf(ConnectionSpec.RESTRICTED_TLS, ConnectionSpec.MODERN_TLS))
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .followRedirects(true)
@@ -65,6 +69,11 @@ class HopApplication : Application() {
 
         // Heavy initialization strictly off the main thread for <1s cold start
         appScope.launch {
+            runCatching {
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.START_SAFE_BROWSING)) {
+                    WebViewCompat.startSafeBrowsing(this@HopApplication) { }
+                }
+            }
             seedInitialData()
             adBlockEngine.updateAllowlistedHosts(database.siteRuleDao().getAllowlistedHosts())
             adBlockEngine.loadFiltersOffMainThread()

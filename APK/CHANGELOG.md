@@ -1,6 +1,28 @@
 # HOP Browser Changelog
 
-## [3.0.0] - 2026-12-13 (Latest & Stable)
+## [4.0.0] - 2026-12-18 (Latest & Stable)
+
+### Added, Hardened & Fixed
+- **Chromium-Parity Security, SSL & Transport Architecture (`SecurityHardening`, `WebViewPool`, `network_security_config.xml`):**
+  - Enforced `MIXED_CONTENT_NEVER_ALLOW` by default, strict `network_security_config.xml` blocking cleartext traffic except local `127.0.0.1` / `localhost` DoH/Tor proxies, `android:allowBackup="false"`, and `ConnectionSpec.RESTRICTED_TLS` + `MODERN_TLS` on OkHttp clients.
+  - Added **Strict HTTPS-Only Gate** (`strict_https_only`) with per-host `proceed once over http` interstitial warnings (`HttpsOnlyWarning`).
+  - Added live **X.509 TLS Certificate Inspector** (`SslCertDetails`: Subject CN, Issuer Org, Valid Till, SHA-256 fingerprint) inside `SiteShieldDialog`.
+  - Upgraded to `androidx.webkit:webkit:1.15.0` enabling **Back-Forward Cache (`BACK_FORWARD_CACHE`)**, **Passkeys / WebAuthn (`WEB_AUTHENTICATION`)**, **`X-Requested-With` header stripping (`REQUESTED_WITH_HEADER_ALLOW_LIST`)**, **Tab Audio Muting (`MUTE_AUDIO`)**, and startup **Safe Browsing** pre-initialization.
+  - Added **`Sec-GPC: 1` (Global Privacy Control)** headers & JS property, **Anti-Fingerprint Hardware Clamp** (blocking `navigator.getBattery()` and clamping `hardwareConcurrency`/`deviceMemory`), and configurable **WebRTC IP Leak Blocker**.
+  - Added zero-trust `intent://` and incoming `ACTION_VIEW` URI sanitization (`SecurityHardening.sanitizeExternalIntent`) paired with `ExternalAppConfirmDialog` before leaving the browser sandbox.
+- **UI Upgrade, Aegis Posture Audit & New Commands:**
+  - Added **Live Aegis Security & Route Posture Card** (`0–100` score + `FORTRESS` / `HARDENED` / `STANDARD` grade) on `StartPage` and an interactive **Security Audit Header** in Privacy Settings with 9 new security toggles.
+  - Added **1-Tap Private Session Panic Shred** (`:shred` / `:panic`, Menu sheet danger action, Tab Overview chip), **Tab Audio Mute** (`:mute` / `:m`, BottomBar mute indicator, Menu tile, Tab Overview badge), and `:security` / `:sec` / `:ssl` quick jump.
+- **Stability, Crash Fixes & Accessibility Compliance:**
+  - Eliminated busy-wait `Thread.sleep(25)` CPU spin in `SecureDnsProxyServer` using structured suspend bidirectional socket relays with guaranteed socket cleanup and port validation (`1..65535`).
+  - Replaced `RouteManager` transient executor scope with `ContextCompat.getMainExecutor`, fixed popup `tempWebView` leaks with timeout cleanup in `WebViewPool`, guarded `PrintManager` & missing system WebView providers (`WebViewUnavailable`), fixed `BottomBar` Hop List windowing beyond 10 tabs, fixed Reader Mode composition side-effect cleanup, and enforced `>= 48.dp` interactive touch targets across controls.
+- **Android 9 to Android 16 Platform Support & Packaging:**
+  - Updated `minSdk = 28` (Android 9.0 Pie), `targetSdk = 36`, `compileSdk = 36.1` (Android 16), `android:enableOnBackInvokedCallback="true"`, `versionCode = 5`, `versionName = "4.0.0"`.
+  - Built **64-bit (`HOP-v4.0.0-arm64-v8a.apk`)** and **Universal (`HOP-v4.0.0-universal.apk`)** APKs.
+
+---
+
+## [3.0.0] - 2026-12-13 (Archived)
 
 ### Added, Redesigned & Fixed
 - **Rebuilt Brand Logo Everywhere (`ic_launcher`, `HopLogoMark`, `docs/`):**

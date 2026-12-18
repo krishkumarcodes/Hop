@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -84,6 +85,7 @@ fun TabOverviewScreen(
     onCloseMultipleTabs: (List<String>) -> Unit,
     onGroupMultipleTabs: (List<String>, String) -> Unit,
     onCloseAllPrivateTabs: () -> Unit,
+    onPanicShredPrivate: () -> Unit = onCloseAllPrivateTabs,
     onCloseAllTabs: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -217,6 +219,14 @@ fun TabOverviewScreen(
                         onClick = { selectedFilter = "private" }
                     )
                 }
+                item {
+                    HopChip(
+                        label = "shred private",
+                        danger = true,
+                        onClick = onPanicShredPrivate,
+                        modifier = Modifier.testTag("tabs_shred_private_chip")
+                    )
+                }
             }
             items(groupNames) { g ->
                 HopChip(
@@ -334,7 +344,7 @@ fun TabOverviewScreen(
                                     if (!multiSelectMode) {
                                         IconButton(
                                             onClick = { onCloseTab(tab.id) },
-                                            modifier = Modifier.size(22.dp)
+                                            modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
                                         ) {
                                             HopIcon(HopIcons.Close, contentDescription = "Close tab", tint = palette.muted, modifier = Modifier.size(13.dp))
                                         }
@@ -388,6 +398,13 @@ fun TabOverviewScreen(
                                         if (tab.isPrivate) {
                                             Text(
                                                 text = "priv",
+                                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                                color = palette.warning
+                                            )
+                                        }
+                                        if (tab.isMuted) {
+                                            Text(
+                                                text = "mute",
                                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                                                 color = palette.warning
                                             )
@@ -496,6 +513,13 @@ fun TabOverviewScreen(
                                                 color = palette.warning
                                             )
                                         }
+                                        if (tab.isMuted) {
+                                            Text(
+                                                text = "mute",
+                                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                                color = palette.warning
+                                            )
+                                        }
                                     }
                                     val hostLabel = if (tab.url == BuiltInData.START_URL) "~/start" else CommandParser.extractHost(tab.url).ifBlank { tab.url }
                                     Text(
@@ -509,7 +533,7 @@ fun TabOverviewScreen(
                                 if (!multiSelectMode) {
                                     IconButton(
                                         onClick = { onCloseTab(tab.id) },
-                                        modifier = Modifier.size(36.dp)
+                                        modifier = Modifier.minimumInteractiveComponentSize().size(36.dp)
                                     ) {
                                         HopIcon(HopIcons.Close, contentDescription = "Close tab", tint = palette.muted, modifier = Modifier.size(16.dp))
                                     }

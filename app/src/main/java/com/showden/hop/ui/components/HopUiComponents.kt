@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -258,7 +259,7 @@ fun HopSquareSwitch(
 
     Box(
         modifier = modifier
-            .size(width = 48.dp, height = 40.dp)
+            .size(width = 48.dp, height = 48.dp)
             .clickable(
                 enabled = enabled,
                 role = Role.Switch,
@@ -297,6 +298,7 @@ fun HopSquareCheckbox(
     val corner = palette.cornerRadius.coerceAtMost(2.dp)
     Box(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .size(20.dp)
             .clip(RoundedCornerShape(corner))
             .background(if (checked) palette.accent else palette.background)
@@ -388,7 +390,7 @@ fun HopButton(
     }
     Box(
         modifier = modifier
-            .heightIn(min = 42.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(palette.cornerRadius))
             .background(bg)
             .border(1.dp, border, RoundedCornerShape(palette.cornerRadius))
@@ -417,10 +419,10 @@ fun HopTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBackOrClose, modifier = Modifier.size(40.dp)) {
+        IconButton(onClick = onBackOrClose, modifier = Modifier.size(48.dp)) {
             HopIcon(
                 imageVector = if (isBack) HopIcons.ArrowLeft else HopIcons.Close,
                 contentDescription = if (isBack) "Back" else "Close",

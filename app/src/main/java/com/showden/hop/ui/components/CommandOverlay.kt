@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -196,8 +197,20 @@ fun CommandOverlay(
             }
 
             // Above-keyboard quick key row with right-edge horizontal fade
-            val quickKeys = remember {
-                listOf(":", "!", "/", ".com", "https://", "paste", ":help", "qr", ":route")
+            val quickKeys = remember(isPrivate) {
+                buildList {
+                    add(":")
+                    add("!")
+                    add("/")
+                    add(".com")
+                    add("https://")
+                    add("paste")
+                    add(":security")
+                    add(":route")
+                    if (isPrivate) add(":shred")
+                    add("qr")
+                    add(":help")
+                }
             }
             Box(
                 modifier = Modifier
@@ -208,15 +221,16 @@ fun CommandOverlay(
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     items(quickKeys) { token ->
                         Box(
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .clip(corner)
                                 .background(palette.background)
-                                .border(1.dp, palette.divider, corner)
+                                .border(1.dp, if (token == ":shred") palette.danger.copy(alpha = 0.7f) else palette.divider, corner)
                                 .clickable {
                                     when (token) {
                                         "paste" -> {
@@ -225,18 +239,22 @@ fun CommandOverlay(
                                                 onQueryChange(if (query.isBlank()) clip else "$query$clip")
                                             }
                                         }
-                                        ":help" -> onSubmit(":help")
-                                        ":route" -> onSubmit(":route")
+                                        ":help", ":route", ":security", ":shred" -> onSubmit(token)
                                         "qr" -> onScanQr()
                                         else -> onQueryChange("$query$token")
                                     }
                                 }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = token,
                                 style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFamily),
-                                color = if (token.startsWith(":") || token == "qr") palette.accent else palette.onSurface
+                                color = when {
+                                    token == ":shred" -> palette.danger
+                                    token.startsWith(":") || token == "qr" -> palette.accent
+                                    else -> palette.onSurface
+                                }
                             )
                         }
                     }
@@ -313,7 +331,7 @@ fun CommandOverlay(
                     if (query.isNotEmpty()) {
                         IconButton(
                             onClick = { onQueryChange("") },
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.minimumInteractiveComponentSize().size(32.dp)
                         ) {
                             HopIcon(
                                 imageVector = HopIcons.Close,

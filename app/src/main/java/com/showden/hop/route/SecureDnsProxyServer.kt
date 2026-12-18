@@ -5,9 +5,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.ConnectionSpec
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -46,6 +49,7 @@ class SecureDnsProxyServer {
     fun start(preset: DnsPreset): Int {
         stop()
         val bootstrapClient = OkHttpClient.Builder()
+            .connectionSpecs(listOf(ConnectionSpec.RESTRICTED_TLS, ConnectionSpec.MODERN_TLS))
             .proxy(Proxy.NO_PROXY)
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
@@ -98,7 +102,7 @@ class SecureDnsProxyServer {
             val req = Request.Builder()
                 .url("https://example.com/")
                 .head()
-                .header("User-Agent", "HOP-RouteCheck/3.0")
+                .header("User-Agent", "HOP-RouteCheck/4.0")
                 .build()
             client.newCall(req).execute().use { resp ->
                 if (resp.code >= 500) error("DNS proxy test returned HTTP ${resp.code}")
@@ -107,22 +111,19 @@ class SecureDnsProxyServer {
         }
     }
 
-    private fun handleClient(client: Socket) {
+    private suspend fun handleClient(client: Socket) {
         client.soTimeout = 30_000
+        var remote: Socket? = null
         try {
             val input = BufferedInputStream(client.getInputStream())
             val output = client.getOutputStream()
             val headerBlock = readHeaderLines(input)
-            if (headerBlock.isEmpty()) {
-                client.close()
-                return
-            }
+            if (headerBlock.isEmpty()) return
 
             val requestLine = headerBlock.first()
             val parts = requestLine.split(" ")
             if (parts.size < 3) {
                 output.write("HTTP/1.1 400 Bad Request\r\n\r\n".toByteArray())
-                client.close()
                 return
             }
 
@@ -133,11 +134,15 @@ class SecureDnsProxyServer {
             if (method == "CONNECT") {
                 val host = target.substringBeforeLast(":")
                 val targetPort = target.substringAfterLast(":", "443").toIntOrNull() ?: 443
-                val remote = connectViaDoh(host, targetPort)
+                if (host.isBlank() || targetPort !in 1..65535) {
+                    output.write("HTTP/1.1 400 Bad Request\r\n\r\n".toByteArray())
+                    output.flush()
+                    return
+                }
+                remote = connectViaDoh(host, targetPort)
                 if (remote == null) {
                     output.write("HTTP/1.1 502 Bad Gateway\r\n\r\n".toByteArray())
                     output.flush()
-                    client.close()
                     return
                 }
                 output.write("HTTP/1.1 200 Connection Established\r\n\r\n".toByteArray())
@@ -155,16 +160,14 @@ class SecureDnsProxyServer {
                         hostHeader.substringAfterLast(":").toIntOrNull() ?: 80
                     else -> 80
                 }
-                if (host.isNullOrBlank()) {
+                if (host.isNullOrBlank() || targetPort !in 1..65535) {
                     output.write("HTTP/1.1 400 Bad Request\r\n\r\n".toByteArray())
-                    client.close()
                     return
                 }
-                val remote = connectViaDoh(host, targetPort)
+                remote = connectViaDoh(host, targetPort)
                 if (remote == null) {
                     output.write("HTTP/1.1 502 Bad Gateway\r\n\r\n".toByteArray())
                     output.flush()
-                    client.close()
                     return
                 }
                 val pathAndQuery = buildString {
@@ -177,7 +180,8 @@ class SecureDnsProxyServer {
                 val rebuilt = buildString {
                     append("$method $pathAndQuery $version\r\n")
                     for (h in headerBlock.drop(1)) {
-                        if (!h.startsWith("Proxy-Connection", ignoreCase = true)) {
+                        val lower = h.lowercase()
+                        if (!lower.startsWith("proxy-connection:") && !lower.startsWith("proxy-authorization:")) {
                             append(h).append("\r\n")
                         }
                     }
@@ -188,6 +192,9 @@ class SecureDnsProxyServer {
                 relayBidirectional(client, remote, input, output)
             }
         } catch (_: Exception) {
+            // Socket closed cleanly in finally
+        } finally {
+            runCatching { remote?.close() }
             runCatching { client.close() }
         }
     }
@@ -216,29 +223,25 @@ class SecureDnsProxyServer {
         return null
     }
 
-    private fun relayBidirectional(
+    private suspend fun relayBidirectional(
         client: Socket,
         remote: Socket,
         clientIn: InputStream,
         clientOut: OutputStream
-    ) {
+    ) = coroutineScope {
         val remoteIn = remote.getInputStream()
         val remoteOut = remote.getOutputStream()
 
-        val upstream = scope.launch {
+        val upstream = launch(Dispatchers.IO) {
             runCatching { pipe(clientIn, remoteOut) }
             runCatching { remote.shutdownOutput() }
         }
-        val downstream = scope.launch {
+        val downstream = launch(Dispatchers.IO) {
             runCatching { pipe(remoteIn, clientOut) }
             runCatching { client.shutdownOutput() }
         }
 
-        while (upstream.isActive || downstream.isActive) {
-            Thread.sleep(25)
-        }
-        runCatching { client.close() }
-        runCatching { remote.close() }
+        joinAll(upstream, downstream)
     }
 
     private fun pipe(input: InputStream, output: OutputStream) {

@@ -36,6 +36,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -106,6 +107,7 @@ fun BottomCommandBar(
     onPasteAndGo: () -> Unit,
     onSwipeBarLeft: () -> Unit,
     onSwipeBarRight: () -> Unit,
+    onToggleMute: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val palette = LocalHopPalette.current
@@ -124,8 +126,15 @@ fun BottomCommandBar(
     var hopDragAccumY by remember { mutableFloatStateOf(0f) }
 
     val rowHeightPx = with(density) { 46.dp.toPx() }
-    val displayedTabs = remember(tabs, isTop) {
-        if (isTop) tabs.take(10) else tabs.takeLast(10).reversed()
+    val displayedTabs = remember(tabs, activeTabId, isTop) {
+        val windowed = if (tabs.size <= 10) {
+            tabs
+        } else {
+            val activeIdx = tabs.indexOfFirst { it.id == activeTabId }.takeIf { it >= 0 } ?: tabs.lastIndex
+            val start = (activeIdx - 5).coerceIn(0, (tabs.size - 10).coerceAtLeast(0))
+            tabs.subList(start, (start + 10).coerceAtMost(tabs.size))
+        }
+        if (isTop) windowed else windowed.reversed()
     }
 
     AnimatedVisibility(
@@ -168,6 +177,7 @@ fun BottomCommandBar(
                         onCopyUrl = onCopyUrl,
                         onShareUrl = onShareUrl,
                         onPasteAndGo = onPasteAndGo,
+                        onToggleMute = onToggleMute,
                         onBarDragChange = { barDragOffsetX = it },
                         onBarDragEnd = { dx ->
                             if (dx > 64f) onSwipeBarLeft() else if (dx < -64f) onSwipeBarRight()
@@ -243,6 +253,7 @@ fun BottomCommandBar(
                         onCopyUrl = onCopyUrl,
                         onShareUrl = onShareUrl,
                         onPasteAndGo = onPasteAndGo,
+                        onToggleMute = onToggleMute,
                         onBarDragChange = { barDragOffsetX = it },
                         onBarDragEnd = { dx ->
                             if (dx > 64f) onSwipeBarLeft() else if (dx < -64f) onSwipeBarRight()
@@ -364,6 +375,7 @@ private fun BarContentRow(
     onCopyUrl: () -> Unit,
     onShareUrl: () -> Unit,
     onPasteAndGo: () -> Unit,
+    onToggleMute: () -> Unit,
     onBarDragChange: (Float) -> Unit,
     onBarDragEnd: (Float) -> Unit,
     onHopStart: () -> Unit,
@@ -377,6 +389,7 @@ private fun BarContentRow(
     val canGoBack = focusedTab?.canGoBack == true
     val url = focusedTab?.url
     val isPrivate = focusedTab?.isPrivate == true
+    val isMuted = focusedTab?.isMuted == true
     val isStartPage = url.isNullOrBlank() || url == BuiltInData.START_URL
     val isHttps = url?.startsWith("https://") == true
     val blockedCount = focusedTab?.blockedCount ?: 0
@@ -388,15 +401,15 @@ private fun BarContentRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(54.dp)
-            .padding(horizontal = 6.dp),
+            .height(56.dp)
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         // Back button with long-press -> Tab Trail
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(corner)
                 .combinedClickable(
                     onClick = { if (canGoBack) onBack() },
@@ -465,10 +478,11 @@ private fun BarContentRow(
                         contentDescription = if (isHttps) "HTTPS" else "HTTP",
                         tint = if (isHttps) palette.accent else palette.warning,
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .size(14.dp)
                             .clickable(onClick = onOpenShield)
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(4.dp))
                 } else {
                     Text(
                         text = if (isPrivate) "priv>" else ">",
@@ -526,6 +540,20 @@ private fun BarContentRow(
                     }
                 }
 
+                if (!isStartPage && isMuted) {
+                    HopIcon(
+                        imageVector = HopIcons.VolumeOff,
+                        contentDescription = "Unmute tab",
+                        tint = palette.warning,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .padding(start = 4.dp)
+                            .size(14.dp)
+                            .clickable(onClick = onToggleMute)
+                            .testTag("bottom_muted_indicator")
+                    )
+                }
+
                 // Compact Route tag (only when active/connecting/failed)
                 if (routeState.mode != RouteMode.DIRECT) {
                     val routeLabel = when (routeState.mode) {
@@ -544,6 +572,7 @@ private fun BarContentRow(
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                         color = routeColor,
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .padding(start = 4.dp)
                             .clip(corner)
                             .background(routeColor.copy(alpha = 0.14f))
@@ -560,6 +589,7 @@ private fun BarContentRow(
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
                         color = palette.accent,
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .padding(start = 4.dp)
                             .clip(corner)
                             .background(palette.accent.copy(alpha = 0.14f))
@@ -571,7 +601,7 @@ private fun BarContentRow(
                 if (!isStartPage) {
                     IconButton(
                         onClick = onReload,
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.minimumInteractiveComponentSize().size(32.dp)
                     ) {
                         HopIcon(
                             imageVector = HopIcons.Refresh,
@@ -619,7 +649,7 @@ private fun BarContentRow(
         IconButton(
             onClick = onToggleBookmark,
             modifier = Modifier
-                .size(40.dp)
+                .size(48.dp)
                 .testTag("bottom_bookmark_button")
         ) {
             HopIcon(
@@ -633,7 +663,7 @@ private fun BarContentRow(
         // Tab count button with tap -> Tab Overview & press-hold + drag -> Hop List
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(corner)
                 .pointerInput(tabCount) {
                     detectDragGesturesAfterLongPress(
@@ -676,7 +706,7 @@ private fun BarContentRow(
         IconButton(
             onClick = onOpenMenu,
             modifier = Modifier
-                .size(40.dp)
+                .size(48.dp)
                 .testTag("bottom_menu_button")
         ) {
             HopIcon(

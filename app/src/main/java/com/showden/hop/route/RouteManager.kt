@@ -1,6 +1,7 @@
 package com.showden.hop.route
 
 import android.content.Context
+import androidx.core.content.ContextCompat
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
@@ -49,9 +50,7 @@ class RouteManager(
     private val diagnosticLogDao: DiagnosticLogDao
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val mainExecutor = Executor { runnable ->
-        CoroutineScope(Dispatchers.Main).launch { runnable.run() }
-    }
+    private val mainExecutor: Executor = ContextCompat.getMainExecutor(context)
 
     private val dnsProxy = SecureDnsProxyServer()
     private val torController = TorRouteController(context)

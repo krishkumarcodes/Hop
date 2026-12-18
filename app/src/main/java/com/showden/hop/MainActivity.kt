@@ -61,6 +61,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -90,6 +91,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.showden.hop.browser.SecurityHardening
 import com.showden.hop.browser.SitePermissionPrompt
 import com.showden.hop.data.prefs.BarPosition
 import com.showden.hop.data.prefs.RouteMode
@@ -108,6 +110,7 @@ import com.showden.hop.ui.components.ClearDataDialog
 import com.showden.hop.ui.components.CommandOverlay
 import com.showden.hop.ui.components.DiagnosticsScreen
 import com.showden.hop.ui.components.DownloadsScreen
+import com.showden.hop.ui.components.ExternalAppConfirmDialog
 import com.showden.hop.ui.components.GestureTutorialOverlay
 import com.showden.hop.ui.components.HelpScreen
 import com.showden.hop.ui.components.HistoryScreen
@@ -287,8 +290,8 @@ class MainActivity : FragmentActivity() {
         when (intent.action) {
             Intent.ACTION_VIEW -> {
                 val url = intent.dataString
-                if (!url.isNullOrBlank()) {
-                    viewModel.newTab(url = url, isPrivate = false, select = true)
+                if (SecurityHardening.isIncomingUriSafe(url)) {
+                    viewModel.newTab(url = url!!.trim(), isPrivate = false, select = true)
                 }
             }
             Intent.ACTION_WEB_SEARCH -> {
@@ -315,7 +318,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun printWebViewToPdf(webView: WebView, title: String) {
-        val pm = getSystemService(Context.PRINT_SERVICE) as PrintManager
+        val pm = getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return
         val jobName = title.ifBlank { "hop_page" }
         val adapter = webView.createPrintDocumentAdapter(jobName)
         pm.print(jobName, adapter, PrintAttributes.Builder().build())
@@ -436,6 +439,7 @@ private fun HopBrowserApp(
     val readerArticle by viewModel.readerArticle.collectAsStateWithLifecycle()
     val tabHistoryEntries by viewModel.tabHistoryEntries.collectAsStateWithLifecycle()
     val pendingPermissionPrompt by viewModel.pendingPermissionPrompt.collectAsStateWithLifecycle()
+    val pendingExternalAppPrompt by viewModel.pendingExternalAppPrompt.collectAsStateWithLifecycle()
     val fullscreenView by viewModel.fullscreenView.collectAsStateWithLifecycle()
 
     var pendingExportText by remember { mutableStateOf<String?>(null) }
@@ -581,6 +585,7 @@ private fun HopBrowserApp(
                             viewModel = viewModel,
                             allTabs = tabs,
                             settings = settings,
+                            routeState = routeState,
                             speedDials = speedDials,
                             history = history,
                             todayStat = todayStat,
@@ -627,6 +632,7 @@ private fun HopBrowserApp(
                             viewModel = viewModel,
                             allTabs = tabs,
                             settings = settings,
+                            routeState = routeState,
                             speedDials = speedDials,
                             history = history,
                             todayStat = todayStat,
@@ -657,6 +663,7 @@ private fun HopBrowserApp(
                     viewModel = viewModel,
                     allTabs = tabs,
                     settings = settings,
+                    routeState = routeState,
                     speedDials = speedDials,
                     history = history,
                     todayStat = todayStat,
@@ -759,7 +766,8 @@ private fun HopBrowserApp(
                     },
                     onSwipeBarRight = {
                         if (settings.swipeBarToSwitchTabs) viewModel.switchTabRelative(-1)
-                    }
+                    },
+                    onToggleMute = { focusedTab?.id?.let { viewModel.toggleTabMuted(it) } }
                 )
 
                 if (isTop) dockAndFind()
@@ -829,6 +837,7 @@ private fun HopBrowserApp(
                     isDesktopMode = focusedTab?.desktopMode == true,
                     isForceDark = focusedTab?.forceDark == true,
                     isReaderMode = false,
+                    hasPrivateTabs = tabs.any { it.isPrivate },
                     routeState = routeState,
                     onNewTab = { viewModel.newTab(BuiltInData.START_URL, false) },
                     onNewPrivateTab = { viewModel.newTab(BuiltInData.START_URL, true) },
@@ -837,6 +846,8 @@ private fun HopBrowserApp(
                     onToggleReader = { viewModel.toggleReaderMode() },
                     onToggleDesktop = { viewModel.toggleDesktopMode() },
                     onToggleForceDark = { viewModel.toggleForceDarkMode() },
+                    onToggleMute = { focusedTab?.id?.let { viewModel.toggleTabMuted(it) } },
+                    onPanicShred = { viewModel.panicShredPrivateSession() },
                     onFindInPage = { viewModel.openFindBar() },
                     onOpenBookmarks = { viewModel.openPanel(BrowserPanel.Bookmarks) },
                     onOpenHistory = { viewModel.openPanel(BrowserPanel.History) },
@@ -890,6 +901,7 @@ private fun HopBrowserApp(
                     onCloseMultipleTabs = { ids -> viewModel.closeTabs(ids.toSet()) },
                     onGroupMultipleTabs = { ids, g -> viewModel.setGroupForTabs(ids.toSet(), g) },
                     onCloseAllPrivateTabs = { viewModel.closeAllPrivateTabs() },
+                    onPanicShredPrivate = { viewModel.panicShredPrivateSession() },
                     onCloseAllTabs = { viewModel.closeAllTabs() },
                     onDismiss = { viewModel.closePanel() }
                 )
@@ -1106,7 +1118,8 @@ private fun HopBrowserApp(
                 )
             }
             BrowserPanel.Reader -> {
-                readerArticle?.let { art ->
+                val art = readerArticle
+                if (art != null) {
                     ReaderModeScreen(
                         article = art,
                         settings = settings,
@@ -1122,7 +1135,9 @@ private fun HopBrowserApp(
                         onSaveOffline = { viewModel.saveCurrentPageOffline() },
                         onDismiss = { viewModel.closePanel() }
                     )
-                } ?: run { viewModel.closePanel() }
+                } else {
+                    LaunchedEffect(Unit) { viewModel.closePanel() }
+                }
             }
             BrowserPanel.TabHistory -> {
                 TabHistoryScreen(
@@ -1153,6 +1168,9 @@ private fun HopBrowserApp(
                     blockedCount = focusedTab?.blockedCount ?: 0,
                     blockedRequests = blockedReqs,
                     isAllowlisted = allowlisted,
+                    certDetails = focusedTab?.certDetails,
+                    isMuted = focusedTab?.isMuted == true,
+                    onToggleMute = { focusedTab?.id?.let { viewModel.toggleTabMuted(it) } },
                     onToggleAllowlist = { viewModel.toggleSiteAllowlist(host) },
                     onReportBrokenPage = { viewModel.reportBrokenPage(host) },
                     onDismiss = { viewModel.closePanel() }
@@ -1275,6 +1293,16 @@ private fun HopBrowserApp(
                 }
             )
         }
+
+        // External app confirmation prompt
+        pendingExternalAppPrompt?.let { extPrompt ->
+            ExternalAppConfirmDialog(
+                prompt = extPrompt,
+                onAllow = { viewModel.resolveExternalAppPrompt(allow = true, loadFallback = false) },
+                onFallback = { viewModel.resolveExternalAppPrompt(allow = false, loadFallback = true) },
+                onDeny = { viewModel.resolveExternalAppPrompt(allow = false, loadFallback = false) }
+            )
+        }
     }
 }
 
@@ -1316,13 +1344,13 @@ private fun FindInPageBar(
                     }
                 } else null
             )
-            IconButton(onClick = { onFindNext(false) }, modifier = Modifier.size(34.dp)) {
+            IconButton(onClick = { onFindNext(false) }, modifier = Modifier.minimumInteractiveComponentSize().size(36.dp)) {
                 HopIcon(HopIcons.ChevronUp, contentDescription = "Previous match", tint = palette.onSurface, modifier = Modifier.size(16.dp))
             }
-            IconButton(onClick = { onFindNext(true) }, modifier = Modifier.size(34.dp)) {
+            IconButton(onClick = { onFindNext(true) }, modifier = Modifier.minimumInteractiveComponentSize().size(36.dp)) {
                 HopIcon(HopIcons.ChevronDown, contentDescription = "Next match", tint = palette.onSurface, modifier = Modifier.size(16.dp))
             }
-            IconButton(onClick = onClose, modifier = Modifier.size(34.dp)) {
+            IconButton(onClick = onClose, modifier = Modifier.minimumInteractiveComponentSize().size(36.dp)) {
                 HopIcon(HopIcons.Close, contentDescription = "Close find", tint = palette.muted, modifier = Modifier.size(16.dp))
             }
         }
@@ -1336,6 +1364,7 @@ private fun TabContentPane(
     viewModel: HopViewModel,
     allTabs: List<BrowserTab>,
     settings: com.showden.hop.data.prefs.HopSettings,
+    routeState: com.showden.hop.route.RouteState,
     speedDials: List<com.showden.hop.data.db.SpeedDialEntity>,
     history: List<com.showden.hop.data.db.HistoryEntity>,
     todayStat: com.showden.hop.data.db.DailyStatEntity,
@@ -1368,7 +1397,10 @@ private fun TabContentPane(
             onDeleteSpeedDial = { viewModel.deleteSpeedDial(it) },
             onUpdateBlockOrder = { csv -> viewModel.setStringPref("start_block_order", csv) },
             onSaveUserName = { name, prompted -> viewModel.saveUserName(name, prompted) },
-            onOpenStatsDetail = { viewModel.openPanel(BrowserPanel.Stats) }
+            onOpenStatsDetail = { viewModel.openPanel(BrowserPanel.Stats) },
+            routeState = routeState,
+            onOpenSecurity = { viewModel.openSettings("privacy") },
+            onOpenRoute = { viewModel.openSettings("route") }
         )
         return
     }
@@ -1405,7 +1437,7 @@ private fun TabContentPane(
                         initialUrl = tab.url,
                         isPrivate = tab.isPrivate
                     )
-                    if (container.getChildAt(0) !== wv) {
+                    if (wv != null && container.getChildAt(0) !== wv) {
                         container.removeAllViews()
                         (wv.parent as? ViewGroup)?.removeView(wv)
                         container.addView(
@@ -1433,7 +1465,11 @@ private fun TabContentPane(
                 },
                 onRetryWithSecureDns = { viewModel.retryTabWithRoute(tab.id, RouteMode.SECURE_DNS) },
                 onRetryWithTor = { viewModel.retryTabWithRoute(tab.id, RouteMode.TOR) },
-                onOpenExternal = { viewModel.openExternalUrlInAnotherBrowser(it) }
+                onOpenExternal = { viewModel.openExternalUrlInAnotherBrowser(it) },
+                onProceedHttpOnce = {
+                    val host = CommandParser.extractHost(err.failingUrl)
+                    viewModel.proceedHttpOnce(tab.id, host, err.failingUrl)
+                }
             )
         }
     }

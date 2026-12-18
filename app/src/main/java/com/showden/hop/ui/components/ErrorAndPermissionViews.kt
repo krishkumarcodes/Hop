@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.showden.hop.browser.BlockedRequestEntry
 import com.showden.hop.browser.BrowsingDataSizes
+import com.showden.hop.browser.ExternalAppPrompt
+import com.showden.hop.browser.SslCertDetails
 import com.showden.hop.ui.PendingPermissionPrompt
 import com.showden.hop.ui.TabErrorState
 import com.showden.hop.ui.icons.HopIcon
@@ -48,7 +50,8 @@ fun TabErrorOverlay(
     onGoBack: () -> Unit,
     onRetryWithSecureDns: () -> Unit,
     onRetryWithTor: () -> Unit,
-    onOpenExternal: (String) -> Unit
+    onOpenExternal: (String) -> Unit,
+    onProceedHttpOnce: () -> Unit = {}
 ) {
     val palette = LocalHopPalette.current
     val corner = RoundedCornerShape(palette.cornerRadius)
@@ -61,16 +64,25 @@ fun TabErrorOverlay(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         HopIcon(
-            imageVector = if (error.isSslError) HopIcons.AlertTriangle else HopIcons.WifiOff,
+            imageVector = when {
+                error.isSslError || error.isHttpsOnlyWarning -> HopIcons.AlertTriangle
+                else -> HopIcons.WifiOff
+            },
             contentDescription = null,
             tint = if (error.isSslError) palette.danger else palette.warning,
             modifier = Modifier.size(34.dp)
         )
         Spacer(Modifier.height(14.dp))
         Text(
-            text = if (error.isSslError) "certificate warning" else "connection failed",
+            text = when {
+                error.isWebViewUnavailable -> "webview updating or unavailable"
+                error.isHttpsOnlyWarning -> "strict https-only gate"
+                error.isSslError -> "tls certificate verification failed"
+                else -> "connection failed"
+            },
             style = MaterialTheme.typography.titleMedium,
-            color = palette.onBackground
+            color = palette.onBackground,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -79,44 +91,70 @@ fun TabErrorOverlay(
             color = palette.muted,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = error.failingUrl,
-            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
-            color = palette.muted,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .clip(corner)
-                .background(palette.surface)
-                .border(1.dp, palette.divider, corner)
-                .padding(horizontal = 10.dp, vertical = 6.dp)
-        )
-
-        Spacer(Modifier.height(18.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            HopButton(text = "go back", onClick = onGoBack, modifier = Modifier.weight(1f))
-            HopButton(text = "retry", primary = true, onClick = onReload, modifier = Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            HopButton(text = "try secure dns", onClick = onRetryWithSecureDns, modifier = Modifier.weight(1f))
-            HopButton(text = "try tor", onClick = onRetryWithTor, modifier = Modifier.weight(1f))
-        }
         if (error.failingUrl.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
-            HopButton(
-                text = "open in external app",
-                onClick = { onOpenExternal(error.failingUrl) },
-                modifier = Modifier.fillMaxWidth()
+            Text(
+                text = error.failingUrl,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                color = palette.muted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .clip(corner)
+                    .background(palette.surface)
+                    .border(1.dp, palette.divider, corner)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             )
+        }
+
+        Spacer(Modifier.height(18.dp))
+        when {
+            error.isWebViewUnavailable -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HopButton(text = "go home", onClick = onGoBack, modifier = Modifier.weight(1f))
+                    HopButton(text = "retry engine", primary = true, onClick = onReload, modifier = Modifier.weight(1f))
+                }
+            }
+            error.isHttpsOnlyWarning -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HopButton(text = "go back safely", primary = true, onClick = onGoBack, modifier = Modifier.weight(1f))
+                    HopButton(text = "proceed once (http)", danger = true, onClick = onProceedHttpOnce, modifier = Modifier.weight(1f))
+                }
+            }
+            else -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HopButton(text = "go back", onClick = onGoBack, modifier = Modifier.weight(1f))
+                    HopButton(text = "retry", primary = true, onClick = onReload, modifier = Modifier.weight(1f))
+                }
+                if (!error.isSslError) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        HopButton(text = "try secure dns", onClick = onRetryWithSecureDns, modifier = Modifier.weight(1f))
+                        HopButton(text = "try tor", onClick = onRetryWithTor, modifier = Modifier.weight(1f))
+                    }
+                }
+                if (error.failingUrl.isNotBlank() && !error.isSslError) {
+                    Spacer(Modifier.height(8.dp))
+                    HopButton(
+                        text = "open in external app",
+                        onClick = { onOpenExternal(error.failingUrl) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
         }
     }
 }
@@ -128,6 +166,9 @@ fun SiteShieldDialog(
     blockedCount: Int,
     blockedRequests: List<BlockedRequestEntry>,
     isAllowlisted: Boolean,
+    certDetails: SslCertDetails? = null,
+    isMuted: Boolean = false,
+    onToggleMute: () -> Unit = {},
     onToggleAllowlist: () -> Unit,
     onReportBrokenPage: () -> Unit,
     onDismiss: () -> Unit
@@ -161,10 +202,67 @@ fun SiteShieldDialog(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = if (isHttps) "https verified · $blockedCount blocked on tab" else "unencrypted http · $blockedCount blocked",
+                        text = if (isHttps) "tls encrypted · $blockedCount blocked on tab" else "unencrypted http · $blockedCount blocked",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isHttps) palette.muted else palette.warning
+                        color = if (isHttps) palette.accent else palette.warning
                     )
+                }
+            }
+
+            // TLS X.509 Certificate Inspector
+            if (isHttps && certDetails != null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(corner)
+                        .background(palette.background)
+                        .border(1.dp, palette.accent.copy(alpha = 0.45f), corner)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "tls certificate",
+                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFamily),
+                            color = palette.accent
+                        )
+                        Text(
+                            text = if (certDetails.validTo.isNotBlank()) "valid -> ${certDetails.validTo}" else "verified",
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                            color = palette.muted
+                        )
+                    }
+                    if (certDetails.subjectCn.isNotBlank()) {
+                        Text(
+                            text = "subject: ${certDetails.subjectCn}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                            color = palette.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (certDetails.issuerOrg.isNotBlank()) {
+                        Text(
+                            text = "issuer:  ${certDetails.issuerOrg}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                            color = palette.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (certDetails.sha256Fingerprint.isNotBlank()) {
+                        Text(
+                            text = "sha256:  ${certDetails.sha256Fingerprint.take(47)}...",
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                            color = palette.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
 
@@ -189,6 +287,28 @@ fun SiteShieldDialog(
                 HopSquareSwitch(
                     checked = !isAllowlisted,
                     onCheckedChange = { onToggleAllowlist() }
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "mute tab audio",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.onSurface
+                    )
+                    Text(
+                        text = if (isMuted) "audio output suppressed for this tab" else "audio allowed when page plays media",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.muted
+                    )
+                }
+                HopSquareSwitch(
+                    checked = isMuted,
+                    onCheckedChange = { onToggleMute() }
                 )
             }
 
@@ -450,6 +570,38 @@ fun BiometricLockScreen(
             text = "unlock hop_",
             primary = true,
             onClick = onUnlock
+        )
+    }
+}
+
+@Composable
+fun ExternalAppConfirmDialog(
+    prompt: ExternalAppPrompt,
+    onAllow: () -> Unit,
+    onFallback: () -> Unit,
+    onDeny: () -> Unit
+) {
+    val palette = LocalHopPalette.current
+    HopDialog(
+        onDismiss = onDeny,
+        title = "leave hop_ for external app?",
+        subtitle = "a webpage wants to open ${prompt.scheme}:// outside the browser sandbox.",
+        buttons = {
+            if (!prompt.fallbackUrl.isNullOrBlank()) {
+                HopButton(text = "stay in web", onClick = onFallback)
+                Spacer(Modifier.width(6.dp))
+            }
+            HopButton(text = "block", onClick = onDeny)
+            Spacer(Modifier.width(6.dp))
+            HopButton(text = "open app", primary = true, onClick = onAllow)
+        }
+    ) {
+        Text(
+            text = "target: ${prompt.targetLabel}",
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+            color = palette.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

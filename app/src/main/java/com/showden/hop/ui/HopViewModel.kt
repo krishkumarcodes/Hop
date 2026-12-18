@@ -15,7 +15,10 @@ import androidx.lifecycle.viewModelScope
 import com.showden.hop.HopApplication
 import com.showden.hop.browser.BlockedRequestEntry
 import com.showden.hop.browser.BrowsingDataSizes
+import com.showden.hop.browser.ExternalAppPrompt
+import com.showden.hop.browser.SecurityHardening
 import com.showden.hop.browser.SitePermissionPrompt
+import com.showden.hop.browser.SslCertDetails
 import com.showden.hop.browser.TabHistoryEntry
 import com.showden.hop.browser.WebViewCallbacks
 import com.showden.hop.browser.WebViewPool
@@ -88,7 +91,9 @@ typealias PendingPermissionPrompt = SitePermissionPrompt
 data class TabErrorState(
     val isSslError: Boolean,
     val description: String,
-    val failingUrl: String
+    val failingUrl: String,
+    val isHttpsOnlyWarning: Boolean = false,
+    val isWebViewUnavailable: Boolean = false
 )
 
 enum class SuggestionKind {
@@ -124,6 +129,8 @@ data class BrowserTab(
     val desktopMode: Boolean = false,
     val forceDark: Boolean = false,
     val blockedCount: Int = 0,
+    val isMuted: Boolean = false,
+    val certDetails: SslCertDetails? = null,
     val errorState: TabErrorState? = null,
     val thumbnailPath: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
@@ -311,6 +318,9 @@ class HopViewModel(application: Application) : AndroidViewModel(application), We
 
     private val _pendingPermissionPrompt = MutableStateFlow<PendingPermissionPrompt?>(null)
     val pendingPermissionPrompt: StateFlow<PendingPermissionPrompt?> = _pendingPermissionPrompt.asStateFlow()
+
+    private val _pendingExternalAppPrompt = MutableStateFlow<ExternalAppPrompt?>(null)
+    val pendingExternalAppPrompt: StateFlow<ExternalAppPrompt?> = _pendingExternalAppPrompt.asStateFlow()
 
     private val _linkPeekTarget = MutableStateFlow<LinkPeekTarget?>(null)
     val linkPeekTarget: StateFlow<LinkPeekTarget?> = _linkPeekTarget.asStateFlow()
@@ -769,6 +779,9 @@ class HopViewModel(application: Application) : AndroidViewModel(application), We
                     showTicker(TickerTone.WARNING, "open a web page first")
                 }
             }
+            HopAction.PanicShredPrivate -> panicShredPrivateSession()
+            HopAction.ToggleMuteTab -> current?.let { toggleTabMuted(it.id) }
+            HopAction.OpenSecuritySettings -> openSettings("privacy")
             HopAction.ShowHelp -> openPanel(BrowserPanel.Help)
         }
     }
@@ -998,6 +1011,32 @@ class HopViewModel(application: Application) : AndroidViewModel(application), We
         showTicker(TickerTone.INFO, "private tabs cleared")
     }
 
+    fun panicShredPrivateSession() {
+        val privIds = _tabs.value.filter { it.isPrivate }.map { it.id }.toSet()
+        privIds.forEach { webViewPool.destroyTab(it) }
+        webViewPool.clearPrivateProfileData()
+        webViewPool.clearAllBrowsingWebData(
+            clearCookies = true,
+            clearCache = true,
+            clearSiteStorage = true,
+            clearFormData = true
+        )
+        _perTabBlockedRequests.update { map -> map.filterKeys { it !in privIds } }
+        val remaining = _tabs.value.filterNot { it.isPrivate }
+        _tabs.value = remaining
+        if (_splitTabId.value in privIds) {
+            _splitTabId.value = null
+            _focusedSplitPane.value = 0
+        }
+        if (remaining.isEmpty()) {
+            newTab(BuiltInData.START_URL, isPrivate = false)
+        } else if (_activeTabId.value in privIds) {
+            _lastTabSwitchDirection.value = 0
+            _activeTabId.value = remaining.first().id
+        }
+        showTicker(TickerTone.SUCCESS, "private session shredded")
+    }
+
     // --- Split View ---
     fun toggleSplitView() {
         if (_splitTabId.value != null) {
@@ -1130,6 +1169,29 @@ class HopViewModel(application: Application) : AndroidViewModel(application), We
         _tabs.update { list -> list.map { if (it.id == tab.id) it.copy(forceDark = next) else it } }
         webViewPool.setTabOverrides(tab.id, tab.desktopMode, next, tab.isPrivate)
         showTicker(TickerTone.INFO, if (next) "dark page -> on" else "dark page -> off")
+    }
+
+    fun toggleTabMuted(tabId: String) {
+        val tab = _tabs.value.firstOrNull { it.id == tabId } ?: return
+        val next = !tab.isMuted
+        _tabs.update { list -> list.map { if (it.id == tabId) it.copy(isMuted = next) else it } }
+        webViewPool.setTabMuted(tabId, next)
+        showTicker(TickerTone.INFO, if (next) "tab audio muted" else "tab audio unmuted")
+    }
+
+    fun proceedHttpOnce(tabId: String, host: String, url: String) {
+        webViewPool.allowHttpOnce(host)
+        navigateTab(tabId, url)
+    }
+
+    fun resolveExternalAppPrompt(allow: Boolean, loadFallback: Boolean = false) {
+        val prompt = _pendingExternalAppPrompt.value ?: return
+        _pendingExternalAppPrompt.value = null
+        if (allow) {
+            _events.tryEmit(UiEvent.OpenExternalIntent(prompt.intent))
+        } else if (loadFallback && !prompt.fallbackUrl.isNullOrBlank()) {
+            navigateTab(prompt.tabId, prompt.fallbackUrl)
+        }
     }
 
     fun toggleBookmarkCurrent() {
@@ -1965,6 +2027,12 @@ class HopViewModel(application: Application) : AndroidViewModel(application), We
         }
     }
 
+    override fun onCertUpdated(tabId: String, cert: SslCertDetails?) {
+        _tabs.update { list ->
+            list.map { if (it.id == tabId) it.copy(certDetails = cert) else it }
+        }
+    }
+
     override fun onVisitRecorded(tabId: String, title: String, url: String) {
         val tab = _tabs.value.firstOrNull { it.id == tabId } ?: return
         if (tab.isPrivate) return
@@ -2033,10 +2101,22 @@ class HopViewModel(application: Application) : AndroidViewModel(application), We
                 description = "${error.reason} (${error.host})",
                 failingUrl = error.url
             )
+            is com.showden.hop.browser.TabErrorState.HttpsOnlyWarning -> TabErrorState(
+                isSslError = false,
+                isHttpsOnlyWarning = true,
+                description = "unencrypted http blocked on ${error.host}",
+                failingUrl = error.url
+            )
             is com.showden.hop.browser.TabErrorState.RendererCrash -> TabErrorState(
                 isSslError = false,
                 description = "web renderer stopped unexpectedly",
                 failingUrl = error.url
+            )
+            com.showden.hop.browser.TabErrorState.WebViewUnavailable -> TabErrorState(
+                isSslError = false,
+                isWebViewUnavailable = true,
+                description = "Android System WebView is updating or unavailable on this device",
+                failingUrl = ""
             )
         }
         _tabs.update { list ->
@@ -2098,6 +2178,10 @@ class HopViewModel(application: Application) : AndroidViewModel(application), We
                 _pendingPermissionPrompt.value = prompt
             }
         }
+    }
+
+    override fun onConfirmExternalApp(prompt: ExternalAppPrompt) {
+        _pendingExternalAppPrompt.value = prompt
     }
 
     override fun onThumbnailUpdated(tabId: String, path: String) {

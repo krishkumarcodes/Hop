@@ -50,8 +50,13 @@ fun DiagnosticsScreen(
     val capabilities = remember {
         listOf(
             "MULTI_PROFILE" to WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE),
-            "ALGORITHMIC_DARKENING" to WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING),
             "SAFE_BROWSING_ENABLE" to WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE),
+            "BACK_FORWARD_CACHE" to WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE),
+            "WEB_AUTHENTICATION" to WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION),
+            "REQUESTED_WITH_HEADER_ALLOW_LIST" to WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST),
+            "MUTE_AUDIO" to WebViewFeature.isFeatureSupported(WebViewFeature.MUTE_AUDIO),
+            "PROXY_OVERRIDE" to WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE),
+            "ALGORITHMIC_DARKENING" to WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING),
             "FORCE_DARK" to WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK),
             "RENDERER_CLIENT" to WebViewFeature.isFeatureSupported(WebViewFeature.WEB_VIEW_RENDERER_CLIENT_BASIC_USAGE)
         )

@@ -315,7 +315,7 @@ class AdBlockEngine(
             .build()
         val request = Request.Builder()
             .url(url)
-            .header("User-Agent", "HOP-Browser/3.0")
+            .header("User-Agent", "HOP-Browser/4.0")
             .build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error("HTTP ${response.code} fetching $url")

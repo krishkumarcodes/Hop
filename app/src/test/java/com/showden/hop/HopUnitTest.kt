@@ -1,9 +1,11 @@
 package com.showden.hop
 
+import com.showden.hop.browser.SecurityHardening
 import com.showden.hop.data.backup.BackupExporter
 import com.showden.hop.data.db.BookmarkEntity
 import com.showden.hop.data.prefs.DnsPreset
 import com.showden.hop.data.prefs.HeroStyle
+import com.showden.hop.data.prefs.HopSettings
 import com.showden.hop.data.prefs.RouteMode
 import com.showden.hop.data.prefs.SpeedDialStyle
 import com.showden.hop.data.prefs.TabViewMode
@@ -13,6 +15,7 @@ import com.showden.hop.domain.commands.CommandParser
 import com.showden.hop.domain.commands.HopAction
 import com.showden.hop.domain.userscripts.UserscriptMatcher
 import com.showden.hop.privacy.AdBlockMatcher
+import com.showden.hop.route.RouteState
 import com.showden.hop.route.RouteStatus
 import com.showden.hop.ui.theme.HopThemeId
 import com.showden.hop.ui.theme.contrastRatio
@@ -68,6 +71,9 @@ class HopUnitTest {
         assertEquals(HopAction.OpenQrScan, CommandParser.parseInput(":scan", BuiltInData.defaultSearchEngines, "ddg", true))
         assertEquals(HopAction.SharePage, CommandParser.parseInput(":share", BuiltInData.defaultSearchEngines, "ddg", true))
         assertEquals(HopAction.SavePdf, CommandParser.parseInput(":pdf", BuiltInData.defaultSearchEngines, "ddg", true))
+        assertEquals(HopAction.OpenSecuritySettings, CommandParser.parseInput(":security", BuiltInData.defaultSearchEngines, "ddg", true))
+        assertEquals(HopAction.ToggleMuteTab, CommandParser.parseInput(":mute", BuiltInData.defaultSearchEngines, "ddg", true))
+        assertEquals(HopAction.PanicShredPrivate, CommandParser.parseInput(":shred", BuiltInData.defaultSearchEngines, "ddg", true))
         assertEquals(HopAction.ShowHelp, CommandParser.parseInput(":help", BuiltInData.defaultSearchEngines, "ddg", true))
         // Sessions feature removed in v3
         assertEquals(HopAction.ShowHelp, CommandParser.parseInput(":sessions", BuiltInData.defaultSearchEngines, "ddg", true))
@@ -210,5 +216,34 @@ class HopUnitTest {
         val lightSpec = generateFullThemeFromSeed("#C85038", forceLight = true, name = "testLight")
         assertTrue(contrastRatio(lightSpec.onBackground, lightSpec.background) >= 4.5f)
         assertTrue(contrastRatio(lightSpec.accent, lightSpec.background) >= 3.6f)
+    }
+
+    @Test
+    fun `chromium security hardening validators and posture scoring work properly`() {
+        assertTrue(SecurityHardening.isIncomingUriSafe("https://example.org/path"))
+        assertTrue(SecurityHardening.isIncomingUriSafe("http://localhost:8080"))
+        assertFalse(SecurityHardening.isIncomingUriSafe("javascript:alert(1)"))
+        assertFalse(SecurityHardening.isIncomingUriSafe("file:///data/user/0/secret"))
+
+        assertTrue(SecurityHardening.isLocalOrPrivateHost("127.0.0.1"))
+        assertTrue(SecurityHardening.isLocalOrPrivateHost("192.168.1.10"))
+        assertTrue(SecurityHardening.isLocalOrPrivateHost("localhost"))
+        assertFalse(SecurityHardening.isLocalOrPrivateHost("example.com"))
+
+        assertEquals("https://example.com/a", SecurityHardening.upgradeToHttps("http://example.com/a"))
+
+        val defaultPosture = SecurityHardening.computeSecurityPosture(HopSettings(), RouteState())
+        assertTrue("Default v4 posture should be hardened (>= 75)", defaultPosture.score >= 75)
+
+        val torStrictPosture = SecurityHardening.computeSecurityPosture(
+            HopSettings(strictHttpsOnly = true),
+            RouteState(mode = RouteMode.TOR, status = RouteStatus.CONNECTED, statusMessage = "Tor ready")
+        )
+        assertEquals(100, torStrictPosture.score)
+        assertEquals("FORTRESS", torStrictPosture.gradeLabel)
+
+        val script = SecurityHardening.antiFingerprintScript(enableGpc = true, enableAntiFingerprint = true, blockWebRtcLeaks = true)
+        assertTrue(script.contains("globalPrivacyControl"))
+        assertTrue(script.contains("RTCPeerConnection"))
     }
 }

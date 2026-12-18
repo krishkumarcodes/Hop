@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -64,16 +65,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.showden.hop.browser.SecurityHardening
 import com.showden.hop.data.db.DailyStatEntity
 import com.showden.hop.data.db.HistoryEntity
 import com.showden.hop.data.db.SpeedDialEntity
 import com.showden.hop.data.prefs.BarPosition
 import com.showden.hop.data.prefs.HeroStyle
 import com.showden.hop.data.prefs.HopSettings
+import com.showden.hop.data.prefs.RouteMode
 import com.showden.hop.data.prefs.SpeedDialStyle
 import com.showden.hop.data.prefs.StartGreetingMode
 import com.showden.hop.domain.commands.BuiltInData
 import com.showden.hop.domain.commands.CommandParser
+import com.showden.hop.route.RouteState
+import com.showden.hop.route.RouteStatus
 import com.showden.hop.ui.BrowserTab
 import com.showden.hop.ui.icons.HopIcon
 import com.showden.hop.ui.icons.HopIcons
@@ -120,6 +125,9 @@ fun StartPage(
     onUpdateBlockOrder: (String) -> Unit,
     onSaveUserName: (String, Boolean) -> Unit,
     onOpenStatsDetail: () -> Unit,
+    routeState: RouteState = RouteState(),
+    onOpenSecurity: () -> Unit = {},
+    onOpenRoute: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val palette = LocalHopPalette.current
@@ -408,22 +416,24 @@ fun StartPage(
                                             style = MaterialTheme.typography.labelMedium,
                                             color = if (reorderMode) palette.accent else palette.muted,
                                             modifier = Modifier
+                                                .minimumInteractiveComponentSize()
                                                 .clip(corner)
                                                 .clickable { reorderMode = !reorderMode }
-                                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                                                .padding(horizontal = 8.dp, vertical = 6.dp)
                                         )
                                         Text(
                                             text = "+ add",
                                             style = MaterialTheme.typography.labelMedium,
                                             color = palette.accent,
                                             modifier = Modifier
+                                                .minimumInteractiveComponentSize()
                                                 .testTag("speed_dial_add_button")
                                                 .clip(corner)
                                                 .clickable {
                                                     editingDial = null
                                                     showDialSheet = true
                                                 }
-                                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                                                .padding(horizontal = 8.dp, vertical = 6.dp)
                                         )
                                     }
                                 }
@@ -564,7 +574,7 @@ fun StartPage(
                                                                 if (globalIdx > 0) {
                                                                     IconButton(
                                                                         onClick = { onReorderSpeedDials(swapIdOrder(speedDials, globalIdx, globalIdx - 1)) },
-                                                                        modifier = Modifier.size(32.dp)
+                                                                        modifier = Modifier.minimumInteractiveComponentSize().size(32.dp)
                                                                     ) {
                                                                         HopIcon(HopIcons.ChevronUp, contentDescription = "Move up", tint = palette.accent, modifier = Modifier.size(16.dp))
                                                                     }
@@ -572,7 +582,7 @@ fun StartPage(
                                                                 if (globalIdx < speedDials.lastIndex) {
                                                                     IconButton(
                                                                         onClick = { onReorderSpeedDials(swapIdOrder(speedDials, globalIdx, globalIdx + 1)) },
-                                                                        modifier = Modifier.size(32.dp)
+                                                                        modifier = Modifier.minimumInteractiveComponentSize().size(32.dp)
                                                                     ) {
                                                                         HopIcon(HopIcons.ChevronDown, contentDescription = "Move down", tint = palette.accent, modifier = Modifier.size(16.dp))
                                                                     }
@@ -730,6 +740,17 @@ fun StartPage(
                         }
                     }
                 }
+            }
+
+            item(key = "block_security_posture") {
+                SecurityPostureStartCard(
+                    settings = settings,
+                    routeState = routeState,
+                    translucent = wallpaperBitmap != null,
+                    onOpenSecurity = onOpenSecurity,
+                    onOpenRoute = onOpenRoute,
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp)
+                )
             }
 
             item { Spacer(Modifier.height(bottomBarReserve)) }
@@ -1206,6 +1227,90 @@ private fun BlockReorderBar(
                     modifier = Modifier.clickable(onClick = onMoveDown).padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SecurityPostureStartCard(
+    settings: HopSettings,
+    routeState: RouteState,
+    translucent: Boolean,
+    onOpenSecurity: () -> Unit,
+    onOpenRoute: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalHopPalette.current
+    val corner = RoundedCornerShape(palette.cornerRadius)
+    val posture = remember(settings, routeState) {
+        SecurityHardening.computeSecurityPosture(settings, routeState)
+    }
+    val scoreColor = when {
+        posture.score >= 85 -> palette.accent
+        posture.score >= 60 -> palette.warning
+        else -> palette.danger
+    }
+    val routeColor = when (routeState.status) {
+        RouteStatus.CONNECTED -> palette.accent
+        RouteStatus.CONNECTING -> palette.warning
+        RouteStatus.FAILED -> palette.danger
+        RouteStatus.DIRECT -> palette.muted
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(corner)
+            .background(palette.surface.copy(alpha = if (translucent) 0.86f else 1f))
+            .border(1.dp, palette.divider, corner)
+            .clickable(onClick = onOpenSecurity)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .testTag("start_security_posture_card"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        HopIcon(
+            imageVector = HopIcons.Shield,
+            contentDescription = "Security posture",
+            tint = scoreColor,
+            modifier = Modifier.size(18.dp)
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "aegis // ${posture.gradeLabel.lowercase()}",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFamily),
+                    color = palette.onBackground
+                )
+                Text(
+                    text = "${posture.score}/100",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                    color = scoreColor
+                )
+            }
+            Text(
+                text = "tls · ${if (settings.blockMixedContent) "mixed-blocked" else "mixed-open"} · ${if (settings.globalPrivacyControl) "gpc" else "no-gpc"} · ${if (settings.blockWebRtcLeaks) "webrtc-off" else "webrtc-on"}",
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Box(
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .clip(corner)
+                .background(routeColor.copy(alpha = 0.14f))
+                .border(1.dp, routeColor.copy(alpha = 0.55f), corner)
+                .clickable(onClick = onOpenRoute)
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (routeState.mode == RouteMode.DIRECT) "direct" else routeState.mode.label,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                color = routeColor
+            )
         }
     }
 }

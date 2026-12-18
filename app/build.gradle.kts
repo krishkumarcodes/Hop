@@ -10,10 +10,10 @@ android {
 
   defaultConfig {
     applicationId = "com.showden.hop"
-    minSdk = 26
+    minSdk = 28
     targetSdk = 36
-    versionCode = 4
-    versionName = "3.0.0"
+    versionCode = 5
+    versionName = "4.0.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -22,8 +22,8 @@ android {
     abi {
       isEnable = true
       reset()
-      include("arm64-v8a", "armeabi-v7a")
-      isUniversalApk = false
+      include("arm64-v8a")
+      isUniversalApk = true
     }
   }
 

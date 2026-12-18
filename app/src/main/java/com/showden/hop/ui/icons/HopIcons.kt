@@ -750,6 +750,29 @@ object HopIcons {
             }
         }
     }
+
+    val VolumeOff: ImageVector by lazy {
+        lucideIcon("VolumeOff") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 1.75f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(11f, 5f); lineTo(6f, 9f); lineTo(2f, 9f); lineTo(2f, 15f); lineTo(6f, 15f); lineTo(11f, 19f); close()
+                moveTo(22f, 9f); lineTo(16f, 15f)
+                moveTo(16f, 9f); lineTo(22f, 15f)
+            }
+        }
+    }
+
+    val Key: ImageVector by lazy {
+        lucideIcon("Key") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 1.75f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(21f, 2f); lineTo(19f, 4f); lineTo(21f, 6f)
+                moveTo(15.5f, 7.5f); lineTo(19f, 4f)
+                moveTo(11.39f, 11.61f); lineTo(15.5f, 7.5f)
+                moveTo(11f, 17f)
+                arcTo(5f, 5f, 0f, true, true, 5.14f, 9.86f)
+                arcTo(5f, 5f, 0f, true, true, 11f, 17f)
+            }
+        }
+    }
 }
 
 @Composable

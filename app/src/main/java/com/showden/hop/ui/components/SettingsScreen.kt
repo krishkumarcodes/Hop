@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.showden.hop.BuildConfig
+import com.showden.hop.browser.SecurityHardening
 import com.showden.hop.data.db.SearchEngineEntity
 import com.showden.hop.data.db.SitePermissionEntity
 import com.showden.hop.data.prefs.BarPosition
@@ -608,6 +609,48 @@ fun SettingsScreen(
                     }
 
                     SettingsCategory.PRIVACY -> {
+                        item {
+                            val posture = remember(settings, routeState) {
+                                SecurityHardening.computeSecurityPosture(settings, routeState)
+                            }
+                            val scoreColor = when {
+                                posture.score >= 85 -> palette.accent
+                                posture.score >= 60 -> palette.warning
+                                else -> palette.danger
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(corner)
+                                    .background(palette.surface)
+                                    .border(1.dp, scoreColor.copy(alpha = 0.65f), corner)
+                                    .padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "security posture // ${posture.gradeLabel}",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontFamily = JetBrainsMonoFamily),
+                                        color = scoreColor
+                                    )
+                                    Text(
+                                        text = "${posture.score}/100",
+                                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMonoFamily),
+                                        color = scoreColor
+                                    )
+                                }
+                                Text(
+                                    text = "${posture.checks.count { it.enabled }} of ${posture.checks.size} Chromium & TLS hardening layers active",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.muted
+                                )
+                            }
+                        }
+
                         item { SettingSubHeader("shields & filter lists") }
                         item {
                             SettingToggleRow(
@@ -629,7 +672,15 @@ fun SettingsScreen(
                             HopButton(text = "update filter lists now", onClick = onUpdateFiltersNow, modifier = Modifier.fillMaxWidth())
                         }
 
-                        item { SettingSubHeader("transport & page rules") }
+                        item { SettingSubHeader("chromium tls & transport security") }
+                        item {
+                            SettingToggleRow(
+                                title = "block mixed content",
+                                subtitle = "never load insecure http:// scripts, images, or frames on https:// pages.",
+                                checked = settings.blockMixedContent,
+                                onCheckedChange = { onSetBoolean("block_mixed_content", it) }
+                            )
+                        }
                         item {
                             SettingToggleRow(
                                 title = "https-first upgrades",
@@ -640,10 +691,10 @@ fun SettingsScreen(
                         }
                         item {
                             SettingToggleRow(
-                                title = "block third-party cookies",
-                                subtitle = "prevents cross-site tracking cookies inside WebView.",
-                                checked = settings.blockThirdPartyCookies,
-                                onCheckedChange = { onSetBoolean("block_3p_cookies", it) }
+                                title = "strict https-only gate",
+                                subtitle = "show an interstitial warning before loading unencrypted http:// sites.",
+                                checked = settings.strictHttpsOnly,
+                                onCheckedChange = { onSetBoolean("strict_https_only", it) }
                             )
                         }
                         item {
@@ -652,6 +703,74 @@ fun SettingsScreen(
                                 subtitle = "warn on known phishing and malware URLs via Android WebView Safe Browsing.",
                                 checked = settings.safeBrowsingEnabled,
                                 onCheckedChange = { onSetBoolean("safe_browsing", it) }
+                            )
+                        }
+
+                        item { SettingSubHeader("privacy headers & fingerprint defense") }
+                        item {
+                            SettingToggleRow(
+                                title = "send sec-gpc privacy header",
+                                subtitle = "broadcast Global Privacy Control (Sec-GPC: 1) Do-Not-Sell signal.",
+                                checked = settings.globalPrivacyControl,
+                                onCheckedChange = { onSetBoolean("global_privacy_control", it) }
+                            )
+                        }
+                        item {
+                            SettingToggleRow(
+                                title = "strip x-requested-with header",
+                                subtitle = "hide Android WebView app package identifier from remote servers.",
+                                checked = settings.stripRequestedWith,
+                                onCheckedChange = { onSetBoolean("strip_requested_with", it) }
+                            )
+                        }
+                        item {
+                            SettingToggleRow(
+                                title = "anti-fingerprint clamp",
+                                subtitle = "restrict Battery Status API and clamp hardware concurrency / memory hints.",
+                                checked = settings.antiFingerprint,
+                                onCheckedChange = { onSetBoolean("anti_fingerprint", it) }
+                            )
+                        }
+                        item {
+                            SettingToggleRow(
+                                title = "block webrtc ip leaks",
+                                subtitle = "disable RTCPeerConnection to prevent local/VPN IP address leakage.",
+                                checked = settings.blockWebRtcLeaks,
+                                onCheckedChange = { onSetBoolean("block_webrtc_leaks", it) }
+                            )
+                        }
+                        item {
+                            SettingToggleRow(
+                                title = "prompt before external apps",
+                                subtitle = "confirm intent:// and custom scheme links before leaving HOP sandbox.",
+                                checked = settings.externalAppPrompt,
+                                onCheckedChange = { onSetBoolean("external_app_prompt", it) }
+                            )
+                        }
+                        item {
+                            SettingToggleRow(
+                                title = "block third-party cookies",
+                                subtitle = "prevents cross-site tracking cookies inside WebView.",
+                                checked = settings.blockThirdPartyCookies,
+                                onCheckedChange = { onSetBoolean("block_3p_cookies", it) }
+                            )
+                        }
+
+                        item { SettingSubHeader("page engine & permissions") }
+                        item {
+                            SettingToggleRow(
+                                title = "back-forward cache (bfcache)",
+                                subtitle = "enable Chromium instant back/forward page navigation when supported.",
+                                checked = settings.backForwardCache,
+                                onCheckedChange = { onSetBoolean("back_forward_cache", it) }
+                            )
+                        }
+                        item {
+                            SettingToggleRow(
+                                title = "passkeys / webauthn",
+                                subtitle = "allow hardware security keys and Android Credential Manager passkeys.",
+                                checked = settings.webAuthnEnabled,
+                                onCheckedChange = { onSetBoolean("web_authn_enabled", it) }
                             )
                         }
                         item {
@@ -1200,6 +1319,9 @@ private fun buildSearchableSettingEntries(query: String): List<Triple<SettingsCa
         Triple(SettingsCategory.GESTURES, "swipe address bar", "switch tabs or run action when swiping bar"),
         Triple(SettingsCategory.GESTURES, "long-press back / bar", "customize hold shortcuts"),
         Triple(SettingsCategory.PRIVACY, "ad & tracker blocker", "EasyList / EasyPrivacy + cosmetic CSS blocking"),
+        Triple(SettingsCategory.PRIVACY, "tls, mixed content & strict https-only", "block mixed content, enforce HTTPS, inspect X.509 certificates"),
+        Triple(SettingsCategory.PRIVACY, "gpc, x-requested-with & webrtc guard", "Sec-GPC privacy header, strip app header, anti-fingerprint, WebRTC leak block"),
+        Triple(SettingsCategory.PRIVACY, "external intent gate, bfcache & passkeys", "confirm external app launches, Back-Forward cache, WebAuthn"),
         Triple(SettingsCategory.PRIVACY, "https-first & cookies", "block third-party cookies and upgrade to HTTPS"),
         Triple(SettingsCategory.PRIVACY, "biometric lock", "lock HOP with device fingerprint or PIN"),
         Triple(SettingsCategory.PRIVACY, "clear browsing data", "wipe history, cache, cookies, site storage, downloads, form data"),

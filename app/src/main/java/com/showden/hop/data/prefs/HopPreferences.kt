@@ -251,7 +251,16 @@ data class HopSettings(
     val routeMode: RouteMode = RouteMode.DIRECT,
     val dnsPreset: DnsPreset = DnsPreset.CLOUDFLARE,
     val torBridgeMode: TorBridgeMode = TorBridgeMode.NONE,
-    val torCustomBridgeLine: String = ""
+    val torCustomBridgeLine: String = "",
+    val blockMixedContent: Boolean = true,
+    val strictHttpsOnly: Boolean = false,
+    val globalPrivacyControl: Boolean = true,
+    val stripRequestedWith: Boolean = true,
+    val antiFingerprint: Boolean = true,
+    val blockWebRtcLeaks: Boolean = true,
+    val externalAppPrompt: Boolean = true,
+    val backForwardCache: Boolean = true,
+    val webAuthnEnabled: Boolean = true
 )
 
 class HopPreferences(private val context: Context) {
@@ -325,6 +334,15 @@ class HopPreferences(private val context: Context) {
         val DNS_PRESET = stringPreferencesKey("dns_preset")
         val TOR_BRIDGE_MODE = stringPreferencesKey("tor_bridge_mode")
         val TOR_CUSTOM_BRIDGE = stringPreferencesKey("tor_custom_bridge")
+        val BLOCK_MIXED_CONTENT = booleanPreferencesKey("block_mixed_content")
+        val STRICT_HTTPS_ONLY = booleanPreferencesKey("strict_https_only")
+        val GLOBAL_PRIVACY_CONTROL = booleanPreferencesKey("global_privacy_control")
+        val STRIP_REQUESTED_WITH = booleanPreferencesKey("strip_requested_with")
+        val ANTI_FINGERPRINT = booleanPreferencesKey("anti_fingerprint")
+        val BLOCK_WEBRTC_LEAKS = booleanPreferencesKey("block_webrtc_leaks")
+        val EXTERNAL_APP_PROMPT = booleanPreferencesKey("external_app_prompt")
+        val BACK_FORWARD_CACHE = booleanPreferencesKey("back_forward_cache")
+        val WEBAUTHN_ENABLED = booleanPreferencesKey("webauthn_enabled")
     }
 
     val settingsFlow: Flow<HopSettings> = context.hopDataStore.data.map { prefs ->
@@ -396,7 +414,16 @@ class HopPreferences(private val context: Context) {
             routeMode = RouteMode.fromId(prefs[Keys.ROUTE_MODE]),
             dnsPreset = DnsPreset.fromId(prefs[Keys.DNS_PRESET]),
             torBridgeMode = TorBridgeMode.fromId(prefs[Keys.TOR_BRIDGE_MODE]),
-            torCustomBridgeLine = prefs[Keys.TOR_CUSTOM_BRIDGE] ?: ""
+            torCustomBridgeLine = prefs[Keys.TOR_CUSTOM_BRIDGE] ?: "",
+            blockMixedContent = prefs[Keys.BLOCK_MIXED_CONTENT] ?: true,
+            strictHttpsOnly = prefs[Keys.STRICT_HTTPS_ONLY] ?: false,
+            globalPrivacyControl = prefs[Keys.GLOBAL_PRIVACY_CONTROL] ?: true,
+            stripRequestedWith = prefs[Keys.STRIP_REQUESTED_WITH] ?: true,
+            antiFingerprint = prefs[Keys.ANTI_FINGERPRINT] ?: true,
+            blockWebRtcLeaks = prefs[Keys.BLOCK_WEBRTC_LEAKS] ?: true,
+            externalAppPrompt = prefs[Keys.EXTERNAL_APP_PROMPT] ?: true,
+            backForwardCache = prefs[Keys.BACK_FORWARD_CACHE] ?: true,
+            webAuthnEnabled = prefs[Keys.WEBAUTHN_ENABLED] ?: true
         )
     }
 
@@ -476,6 +503,15 @@ class HopPreferences(private val context: Context) {
                 "block_web_fonts" -> prefs[Keys.BLOCK_WEB_FONTS] = value
                 "javascript_enabled" -> prefs[Keys.JAVASCRIPT_ENABLED] = value
                 "tutorial_done" -> prefs[Keys.TUTORIAL_DONE] = value
+                "block_mixed_content" -> prefs[Keys.BLOCK_MIXED_CONTENT] = value
+                "strict_https_only" -> prefs[Keys.STRICT_HTTPS_ONLY] = value
+                "global_privacy_control" -> prefs[Keys.GLOBAL_PRIVACY_CONTROL] = value
+                "strip_requested_with" -> prefs[Keys.STRIP_REQUESTED_WITH] = value
+                "anti_fingerprint" -> prefs[Keys.ANTI_FINGERPRINT] = value
+                "block_webrtc_leaks" -> prefs[Keys.BLOCK_WEBRTC_LEAKS] = value
+                "external_app_prompt" -> prefs[Keys.EXTERNAL_APP_PROMPT] = value
+                "back_forward_cache" -> prefs[Keys.BACK_FORWARD_CACHE] = value
+                "webauthn_enabled" -> prefs[Keys.WEBAUTHN_ENABLED] = value
             }
         }
     }

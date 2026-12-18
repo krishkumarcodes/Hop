@@ -43,6 +43,9 @@ sealed interface HopAction {
     data object ShowQr : HopAction
     data object SharePage : HopAction
     data object SavePdf : HopAction
+    data object PanicShredPrivate : HopAction
+    data object ToggleMuteTab : HopAction
+    data object OpenSecuritySettings : HopAction
     data object ShowHelp : HopAction
 }
 
@@ -66,6 +69,9 @@ object CommandParser {
         CommandSpec(":theme", ":theme <name>", "switch theme (ink, paper, amoled, amber, rose, navy, mono, nord, sepia, plum, cobalt, oxide)"),
         CommandSpec(":studio", ":studio", "open theme studio"),
         CommandSpec(":route", ":route", "open route & dns / tor settings"),
+        CommandSpec(":security", ":security", "open chromium security & ssl audit"),
+        CommandSpec(":mute", ":mute", "mute or unmute active tab audio"),
+        CommandSpec(":shred", ":shred", "panic-shred all private tabs & session data"),
         CommandSpec(":stats", ":stats", "view stats.today details"),
         CommandSpec(":clear", ":clear", "clear browsing data"),
         CommandSpec(":qr", ":qr", "show QR code for current page"),
@@ -140,6 +146,9 @@ object CommandParser {
             ":theme" -> HopAction.SwitchTheme(arg)
             ":studio", ":themes" -> HopAction.OpenThemeStudio
             ":route", ":tor", ":dns" -> HopAction.OpenRouteSettings
+            ":security", ":sec", ":ssl" -> HopAction.OpenSecuritySettings
+            ":mute", ":m" -> HopAction.ToggleMuteTab
+            ":shred", ":panic" -> HopAction.PanicShredPrivate
             ":stats" -> HopAction.OpenStats
             ":clear" -> HopAction.ClearDataPrompt
             ":qr" -> HopAction.ShowQr

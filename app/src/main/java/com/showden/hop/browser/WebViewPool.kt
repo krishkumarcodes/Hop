@@ -84,8 +84,23 @@ sealed interface TabErrorState {
         val reason: String
     ) : TabErrorState
 
+    data class HttpsOnlyWarning(
+        val url: String,
+        val host: String
+    ) : TabErrorState
+
     data class RendererCrash(val url: String) : TabErrorState
+
+    data object WebViewUnavailable : TabErrorState
 }
+
+data class ExternalAppPrompt(
+    val tabId: String,
+    val intent: Intent,
+    val targetLabel: String,
+    val scheme: String,
+    val fallbackUrl: String? = null
+)
 
 data class TabHistoryEntry(
     val index: Int,
@@ -111,6 +126,7 @@ interface WebViewCallbacks {
         isLoading: Boolean,
         progress: Int
     )
+    fun onCertUpdated(tabId: String, cert: SslCertDetails?)
     fun onVisitRecorded(tabId: String, title: String, url: String)
     fun onTrackerBlocked(tabId: String, blockedHost: String, requestUrl: String, estimatedBytes: Long)
     fun onPageLoadRecorded(tabId: String, url: String)
@@ -127,6 +143,7 @@ interface WebViewCallbacks {
     fun onFindResult(tabId: String, activeMatchOrdinal: Int, numberOfMatches: Int)
     fun onScrollChanged(tabId: String, deltaY: Int, scrollY: Int)
     fun onRequestSitePermission(prompt: SitePermissionPrompt)
+    fun onConfirmExternalApp(prompt: ExternalAppPrompt)
     fun onThumbnailUpdated(tabId: String, path: String)
     fun onDownloadStarted(fileName: String)
     fun onOpenExternalScheme(intent: Intent)
@@ -155,6 +172,8 @@ class WebViewPool(
     private val tabUrls = HashMap<String, String>()
     private val desktopOverrides = HashMap<String, Boolean>()
     private val forceDarkOverrides = HashMap<String, Boolean>()
+    private val mutedTabs = HashSet<String>()
+    private val httpBypassHosts = HashSet<String>()
 
     @Volatile
     var currentSettings: HopSettings = HopSettings()
@@ -178,7 +197,7 @@ class WebViewPool(
         tabId: String,
         initialUrl: String,
         isPrivate: Boolean
-    ): WebView {
+    ): WebView? {
         pool[tabId]?.let { existing ->
             applySettingsToWebView(existing, tabId, isPrivate)
             return existing
@@ -186,28 +205,33 @@ class WebViewPool(
 
         evictIfNeeded()
 
-        val webView = WebView(context).apply {
-            isFocusable = true
-            isFocusableInTouchMode = true
-            setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
-                callbacks.onScrollChanged(tabId, scrollY - oldScrollY, scrollY)
-            }
-            setOnLongClickListener { view ->
-                val wv = view as WebView
-                val hit = wv.hitTestResult
-                val extra = hit.extra
-                if (!extra.isNullOrBlank() && (
-                        hit.type == WebView.HitTestResult.SRC_ANCHOR_TYPE ||
-                            hit.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
-                        )
-                ) {
-                    callbacks.onLinkLongPressed(tabId, extra, CommandParser.extractHost(extra))
-                    true
-                } else {
-                    false
+        val webView = runCatching {
+            WebView(context).apply {
+                isFocusable = true
+                isFocusableInTouchMode = true
+                setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+                    callbacks.onScrollChanged(tabId, scrollY - oldScrollY, scrollY)
+                }
+                setOnLongClickListener { view ->
+                    val wv = view as WebView
+                    val hit = wv.hitTestResult
+                    val extra = hit.extra
+                    if (!extra.isNullOrBlank() && (
+                            hit.type == WebView.HitTestResult.SRC_ANCHOR_TYPE ||
+                                hit.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+                            )
+                    ) {
+                        callbacks.onLinkLongPressed(tabId, extra, CommandParser.extractHost(extra))
+                        true
+                    } else {
+                        false
+                    }
                 }
             }
-        }
+        }.onFailure { err ->
+            logDiagnostic("CRASH", "WebViewProvider", "Unable to initialize WebView: ${err.message}")
+            callbacks.onTabError(tabId, TabErrorState.WebViewUnavailable)
+        }.getOrNull() ?: return null
 
         if (isPrivate && isMultiProfileSupported) {
             runCatching {
@@ -238,6 +262,19 @@ class WebViewPool(
         pool[tabId]?.let { applySettingsToWebView(it, tabId, isPrivate) }
     }
 
+    fun setTabMuted(tabId: String, muted: Boolean) {
+        if (muted) mutedTabs.add(tabId) else mutedTabs.remove(tabId)
+        val wv = pool[tabId] ?: return
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.MUTE_AUDIO)) {
+            runCatching { WebViewCompat.setAudioMuted(wv, muted) }
+        }
+    }
+
+    fun allowHttpOnce(host: String) {
+        val normalized = host.trim().lowercase().removePrefix("www.")
+        if (normalized.isNotBlank()) httpBypassHosts.add(normalized)
+    }
+
     fun applySettingsToAllLive(isPrivateMap: (String) -> Boolean) {
         pool.forEach { (tabId, wv) ->
             applySettingsToWebView(wv, tabId, isPrivateMap(tabId))
@@ -247,19 +284,29 @@ class WebViewPool(
     fun loadUrl(tabId: String, rawUrl: String, isPrivate: Boolean) {
         val wv = pool[tabId] ?: return
         callbacks.onTabError(tabId, null)
-        val url = if (currentSettings.httpsFirst && rawUrl.startsWith("http://")) {
-            val host = CommandParser.extractHost(rawUrl)
-            if (host == "localhost" || host.matches(Regex("^\\d+\\.\\d+\\.\\d+\\.\\d+$"))) {
-                rawUrl
-            } else {
-                "https://" + rawUrl.removePrefix("http://")
-            }
+        val rawHost = CommandParser.extractHost(rawUrl).removePrefix("www.")
+        val bypass = httpBypassHosts.contains(rawHost) || SecurityHardening.isLocalOrPrivateHost(rawHost)
+        val url = if (currentSettings.httpsFirst && rawUrl.startsWith("http://", ignoreCase = true) && !bypass) {
+            SecurityHardening.upgradeToHttps(rawUrl)
         } else {
             rawUrl
         }
+        val finalHost = CommandParser.extractHost(url).removePrefix("www.")
+        if (currentSettings.strictHttpsOnly && url.startsWith("http://", ignoreCase = true) &&
+            !httpBypassHosts.contains(finalHost) && !SecurityHardening.isLocalOrPrivateHost(finalHost)
+        ) {
+            tabUrls[tabId] = url
+            callbacks.onCertUpdated(tabId, null)
+            callbacks.onTabError(tabId, TabErrorState.HttpsOnlyWarning(url, finalHost))
+            return
+        }
         tabUrls[tabId] = url
         applySettingsToWebView(wv, tabId, isPrivate)
-        wv.loadUrl(url)
+        if (currentSettings.globalPrivacyControl) {
+            wv.loadUrl(url, mapOf("Sec-GPC" to "1"))
+        } else {
+            wv.loadUrl(url)
+        }
     }
 
     fun reload(tabId: String) {
@@ -383,6 +430,7 @@ class WebViewPool(
         tabUrls.remove(tabId)
         desktopOverrides.remove(tabId)
         forceDarkOverrides.remove(tabId)
+        mutedTabs.remove(tabId)
         File(stateDir, "$tabId.state").delete()
         File(thumbDir, "$tabId.jpg").delete()
     }
@@ -535,26 +583,54 @@ class WebViewPool(
                 val uri = request.url ?: return false
                 val scheme = uri.scheme?.lowercase().orEmpty()
                 if (scheme == "http" || scheme == "https") {
-                    if (currentSettings.httpsFirst && scheme == "http" && request.isForMainFrame) {
-                        val host = uri.host.orEmpty()
-                        if (host != "localhost" && !host.matches(Regex("^\\d+\\.\\d+\\.\\d+\\.\\d+$"))) {
+                    if (scheme == "http" && request.isForMainFrame) {
+                        val host = uri.host.orEmpty().lowercase().removePrefix("www.")
+                        val bypass = httpBypassHosts.contains(host) || SecurityHardening.isLocalOrPrivateHost(uri.host)
+                        if (currentSettings.httpsFirst && !bypass) {
                             val upgraded = uri.buildUpon().scheme("https").build().toString()
-                            view.loadUrl(upgraded)
+                            if (currentSettings.globalPrivacyControl) {
+                                view.loadUrl(upgraded, mapOf("Sec-GPC" to "1"))
+                            } else {
+                                view.loadUrl(upgraded)
+                            }
+                            return true
+                        }
+                        if (currentSettings.strictHttpsOnly && !bypass) {
+                            callbacks.onTabError(tabId, TabErrorState.HttpsOnlyWarning(uri.toString(), host))
                             return true
                         }
                     }
                     return false
                 }
-                if (scheme == "intent" || scheme == "mailto" || scheme == "tel" || scheme == "geo") {
-                    runCatching {
-                        val intent = if (scheme == "intent") {
-                            Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
-                        } else {
-                            Intent(Intent.ACTION_VIEW, uri)
-                        }
-                        callbacks.onOpenExternalScheme(intent)
+                val sanitized = SecurityHardening.sanitizeExternalIntent(context.packageName, uri)
+                val fallback = SecurityHardening.extractSafeFallbackUrl(uri)
+                if (sanitized == null) {
+                    if (!fallback.isNullOrBlank()) {
+                        view.loadUrl(fallback)
                     }
                     return true
+                }
+                val resolved = context.packageManager.resolveActivity(sanitized, 0)
+                if (resolved == null) {
+                    if (!fallback.isNullOrBlank()) {
+                        view.loadUrl(fallback)
+                    }
+                    return true
+                }
+                val targetLabel = runCatching { resolved.loadLabel(context.packageManager).toString() }
+                    .getOrDefault(scheme)
+                if (currentSettings.externalAppPrompt) {
+                    callbacks.onConfirmExternalApp(
+                        ExternalAppPrompt(
+                            tabId = tabId,
+                            intent = sanitized,
+                            targetLabel = targetLabel,
+                            scheme = scheme,
+                            fallbackUrl = fallback
+                        )
+                    )
+                } else {
+                    callbacks.onOpenExternalScheme(sanitized)
                 }
                 return true
             }
@@ -584,6 +660,7 @@ class WebViewPool(
                 tabUrls[tabId] = url
                 callbacks.onTabError(tabId, null)
                 callbacks.onSiteThemeColorDetected(tabId, null)
+                callbacks.onCertUpdated(tabId, SecurityHardening.extractSslCertDetails(view.certificate))
                 callbacks.onTabMetaChanged(
                     tabId = tabId,
                     url = url,
@@ -593,15 +670,14 @@ class WebViewPool(
                     isLoading = true,
                     progress = 10
                 )
-                if (currentSettings.routeMode == RouteMode.TOR) {
-                    injectTorWebRtcGuard(view)
-                }
+                injectSecurityRuntimeScripts(view)
                 injectUserscripts(view, url, "document-start")
             }
 
             override fun onPageFinished(view: WebView, url: String) {
                 tabUrls[tabId] = url
                 val title = view.title?.takeIf { it.isNotBlank() } ?: url
+                callbacks.onCertUpdated(tabId, SecurityHardening.extractSslCertDetails(view.certificate))
                 callbacks.onTabMetaChanged(
                     tabId = tabId,
                     url = url,
@@ -621,9 +697,7 @@ class WebViewPool(
                 if (currentSettings.adBlockEnabled && url.startsWith("http")) {
                     injectCosmeticCss(view, CommandParser.extractHost(url))
                 }
-                if (currentSettings.routeMode == RouteMode.TOR) {
-                    injectTorWebRtcGuard(view)
-                }
+                injectSecurityRuntimeScripts(view)
                 injectBlobDownloadHook(view)
                 if (currentSettings.dataSaverImageMode == DataSaverImageMode.TAP_TO_LOAD && tapToLoadJs.isNotBlank()) {
                     view.evaluateJavascript(tapToLoadJs, null)
@@ -731,21 +805,32 @@ class WebViewPool(
             ): Boolean {
                 val hit = view.hitTestResult
                 val targetUrl = hit.extra
-                if (!targetUrl.isNullOrBlank()) {
-                    callbacks.onOpenNewTab(targetUrl, isPrivate)
+                if (SecurityHardening.isIncomingUriSafe(targetUrl)) {
+                    callbacks.onOpenNewTab(targetUrl!!, isPrivate)
                     return true
                 }
                 val transport = resultMsg?.obj as? WebView.WebViewTransport
                 if (transport != null) {
-                    // Fallback transport WebView resolves window.open(url) cleanly into a HOP tab
-                    val tempWebView = WebView(context)
+                    val tempWebView = runCatching { WebView(context) }.getOrNull() ?: return false
+                    var resolvedHandled = false
+                    val timeoutJob = scope.launch(Dispatchers.Main) {
+                        delay(8_000L)
+                        if (!resolvedHandled) {
+                            resolvedHandled = true
+                            runCatching { tempWebView.destroy() }
+                        }
+                    }
                     tempWebView.webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(v: WebView, req: WebResourceRequest): Boolean {
                             val resolved = req.url?.toString()
-                            if (!resolved.isNullOrBlank()) {
-                                callbacks.onOpenNewTab(resolved, isPrivate)
+                            if (!resolvedHandled) {
+                                resolvedHandled = true
+                                timeoutJob.cancel()
+                                if (SecurityHardening.isIncomingUriSafe(resolved)) {
+                                    callbacks.onOpenNewTab(resolved!!, isPrivate)
+                                }
+                                runCatching { tempWebView.destroy() }
                             }
-                            runCatching { tempWebView.destroy() }
                             return true
                         }
                     }
@@ -864,7 +949,13 @@ class WebViewPool(
         settings.loadWithOverviewMode = true
         settings.setSupportMultipleWindows(true)
         settings.javaScriptCanOpenWindowsAutomatically = false
-        settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        settings.mixedContentMode = if (s.blockMixedContent) {
+            WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        } else {
+            WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        }
+        @Suppress("DEPRECATION")
+        settings.saveFormData = false
 
         settings.allowFileAccess = false
         settings.allowContentAccess = false
@@ -875,7 +966,7 @@ class WebViewPool(
 
         if (useDesktop) {
             settings.userAgentString =
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
         } else {
             settings.userAgentString = null
         }
@@ -891,6 +982,28 @@ class WebViewPool(
 
         if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE)) {
             WebSettingsCompat.setSafeBrowsingEnabled(settings, s.safeBrowsingEnabled)
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
+            WebSettingsCompat.setBackForwardCacheEnabled(settings, s.backForwardCache)
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
+            WebSettingsCompat.setWebAuthenticationSupport(
+                settings,
+                if (s.webAuthnEnabled) {
+                    WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_APP
+                } else {
+                    WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_NONE
+                }
+            )
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
+            WebSettingsCompat.setRequestedWithHeaderOriginAllowList(
+                settings,
+                if (s.stripRequestedWith) emptySet() else setOf("*")
+            )
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.MUTE_AUDIO)) {
+            runCatching { WebViewCompat.setAudioMuted(webView, mutedTabs.contains(tabId)) }
         }
 
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
@@ -926,16 +1039,29 @@ class WebViewPool(
         webView.evaluateJavascript(js, null)
     }
 
-    private fun injectTorWebRtcGuard(webView: WebView) {
+    private fun injectSecurityRuntimeScripts(webView: WebView) {
+        if (!currentSettings.javaScriptEnabled) return
+        val s = currentSettings
+        val blockRtc = s.routeMode == RouteMode.TOR || s.blockWebRtcLeaks
+        if (s.globalPrivacyControl || s.antiFingerprint || blockRtc) {
+            val js = SecurityHardening.antiFingerprintScript(
+                enableGpc = s.globalPrivacyControl,
+                enableAntiFingerprint = s.antiFingerprint,
+                blockWebRtcLeaks = blockRtc
+            )
+            webView.evaluateJavascript(js, null)
+        }
+        if (s.routeMode == RouteMode.TOR) {
+            injectTorMediaDeviceGuard(webView)
+        }
+    }
+
+    private fun injectTorMediaDeviceGuard(webView: WebView) {
         if (!currentSettings.javaScriptEnabled) return
         val js = """
             (function(){
               try {
-                var blocked = function(){ throw new DOMException('Disabled in Tor route', 'NotAllowedError'); };
-                if ('RTCPeerConnection' in window) window.RTCPeerConnection = blocked;
-                if ('webkitRTCPeerConnection' in window) window.webkitRTCPeerConnection = blocked;
-                if ('mozRTCPeerConnection' in window) window.mozRTCPeerConnection = blocked;
-                if ('RTCDataChannel' in window) window.RTCDataChannel = blocked;
+                if ('RTCDataChannel' in window) window.RTCDataChannel = function(){ throw new DOMException('Disabled in Tor route', 'NotAllowedError'); };
                 if (navigator.mediaDevices) {
                   navigator.mediaDevices.getUserMedia = function(){ return Promise.reject(new DOMException('Disabled in Tor route', 'NotAllowedError')); };
                   navigator.mediaDevices.enumerateDevices = function(){ return Promise.resolve([]); };

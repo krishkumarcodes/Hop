@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -112,9 +113,10 @@ fun QuickActionsSheet(
                     style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFamily),
                     color = palette.accent,
                     modifier = Modifier
+                        .minimumInteractiveComponentSize()
                         .clip(RoundedCornerShape(palette.cornerRadius))
                         .clickable { editMode = !editMode }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
                         .testTag("quick_actions_customize")
                 )
             }
@@ -190,7 +192,7 @@ fun QuickActionsSheet(
                                     mutable.add(idx - 1, item)
                                     onUpdateOrder(mutable.joinToString(",") { it.id })
                                 },
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.minimumInteractiveComponentSize().size(32.dp)
                             ) {
                                 HopIcon(HopIcons.ChevronUp, contentDescription = "Move up", tint = if (idx > 0) palette.onSurface else palette.muted.copy(0.3f), modifier = Modifier.size(15.dp))
                             }
@@ -202,7 +204,7 @@ fun QuickActionsSheet(
                                     mutable.add(idx + 1, item)
                                     onUpdateOrder(mutable.joinToString(",") { it.id })
                                 },
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.minimumInteractiveComponentSize().size(32.dp)
                             ) {
                                 HopIcon(HopIcons.ChevronDown, contentDescription = "Move down", tint = if (idx < activeActions.lastIndex) palette.onSurface else palette.muted.copy(0.3f), modifier = Modifier.size(15.dp))
                             }
@@ -213,7 +215,7 @@ fun QuickActionsSheet(
                                     mutable.removeAt(idx)
                                     onUpdateOrder(mutable.joinToString(",") { it.id })
                                 },
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.minimumInteractiveComponentSize().size(32.dp)
                             ) {
                                 HopIcon(HopIcons.Close, contentDescription = "Remove", tint = palette.danger, modifier = Modifier.size(15.dp))
                             }
@@ -231,13 +233,15 @@ fun QuickActionsSheet(
                             inactive.forEach { item ->
                                 Box(
                                     modifier = Modifier
+                                        .minimumInteractiveComponentSize()
                                         .clip(RoundedCornerShape(palette.cornerRadius))
                                         .border(1.dp, palette.accent.copy(alpha = 0.5f), RoundedCornerShape(palette.cornerRadius))
                                         .clickable {
                                             val updated = (activeActions + item).joinToString(",") { it.id }
                                             onUpdateOrder(updated)
                                         }
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
                                 ) {
                                     Text("+ ${item.label}", style = MaterialTheme.typography.labelSmall, color = palette.accent)
                                 }

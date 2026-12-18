@@ -1,7 +1,10 @@
 package com.showden.hop
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
+import com.showden.hop.browser.SecurityHardening
 import com.showden.hop.domain.commands.CommandParser
 import com.showden.hop.privacy.AdBlockEngine
 import kotlinx.coroutines.runBlocking
@@ -50,5 +53,32 @@ class HopRobolectricTest {
         assertEquals("http://localhost:8080", CommandParser.normalizeUrl("localhost:8080", httpsFirst = true))
         assertEquals("~/example.com", CommandParser.formatAddressDisplay("https://www.example.com/test", isPrivate = false))
         assertEquals("private ~/example.com", CommandParser.formatAddressDisplay("https://www.example.com/test", isPrivate = true))
+    }
+
+    @Test
+    fun `intent scheme sanitization strips components and blocks dangerous schemes`() {
+        val blocked = SecurityHardening.sanitizeExternalIntent(
+            "com.showden.hop",
+            Uri.parse("file:///etc/passwd")
+        )
+        assertEquals(null, blocked)
+
+        val selfTargeted = SecurityHardening.sanitizeExternalIntent(
+            "com.showden.hop",
+            Uri.parse("intent://example.com#Intent;scheme=https;package=com.showden.hop;end")
+        )
+        assertEquals(null, selfTargeted)
+
+        val parsed = SecurityHardening.sanitizeExternalIntent(
+            "com.showden.hop",
+            Uri.parse("intent://meet.example.com/room#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fmeet.example.com%2Fweb;end")
+        )
+        assertTrue(parsed != null)
+        assertTrue(parsed!!.categories?.contains(Intent.CATEGORY_BROWSABLE) == true)
+        assertEquals(null, parsed.component)
+        assertEquals(
+            "https://meet.example.com/web",
+            SecurityHardening.extractSafeFallbackUrl(Uri.parse("intent://meet.example.com/room#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fmeet.example.com%2Fweb;end"))
+        )
     }
 }
